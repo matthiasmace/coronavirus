@@ -355,26 +355,38 @@ const COLORS = { France: "#e11d48", Italy: "#2563eb", Germany: "#d97706", Spain:
    - mpox : 8,7 j (2022), Charniga et al., EID 2024, DOI 10.3201/eid3006.231095 ; cohérent avec 8,5 j
      (EID 2023, DOI 10.3201/eid2904.221622) ; sd supposé 3,9 j (45 %) ; R ≈ 1,33 début 2022 (J Med Virol 2023, DOI 10.1002/jmv.28248). */
 const DIS = {
+  covid: {
+    label: { fr: "Covid-19", en: "Covid-19" }, color: "#f43f5e",
+    siMinD: 4, siMaxD: 8, sdD: 1.5, winDef: 7, seuilDef: 10, horizonDef: 28, r0: 2.5,
+    siTxt: { fr: "SI 4-8 j (réglable)", en: "SI 4-8 d (adjustable)" },
+    siSrc: { fr: "SI ajustable (périmètre delta/pré-omicron), écart-type ~1,5 j", en: "Adjustable SI (delta/pre-omicron era), sd ~1.5 d" },
+    r0Txt: { fr: "R0 ~2,5 (souches Wuhan/delta, littérature, indicatif)", en: "R0 ~2.5 (Wuhan/delta strains, literature, indicative)" },
+    src: { fr: "JHU CSSE (via disease.sh), 8 pays, 27/10/2021 - 09/03/2023", en: "JHU CSSE (via disease.sh), 8 countries, 2021-10-27 - 2023-03-09" },
+    meth: { fr: "Séries JHU CSSE (via disease.sh), cumuls convertis en incidences par différence, valeurs négatives forcées à 0 (corrections rétroactives des sources). France : quotidien, 27/10/2021 - 09/03/2023 (499 jours). Allemagne, Espagne, États-Unis, Italie, Pologne, Royaume-Uni, Suède : agrégation en blocs de 7 jours (71-72 semaines). Populations Banque mondiale 2021 arrondies. Moisson du 17/12/2026. SI par défaut 4-8 j réglable, écart-type ~1,5 j : réglage assumé non gelé pour covid (série de référence v0.1). Correction v0.2 : les Rt des séries agrégées en blocs de 7 jours utilisaient à tort un SI en semaines en v0.1, le SI est désormais converti en jours.", en: "JHU CSSE series (via disease.sh), cumulative counts converted to incidence by differencing, negative values forced to 0 (retroactive source corrections). France: daily, 2021-10-27 to 2023-03-09 (499 days). Germany, Spain, United States, Italy, Poland, United Kingdom, Sweden: aggregation into 7-day blocks (71-72 weeks). World Bank 2021 populations, rounded. Harvested 2026-12-17. Default SI 4-8 d adjustable, sd ~1.5 d: an assumed non-frozen setting for covid (v0.1 reference series). v0.2 fix: the Rt of 7-day block-aggregated series wrongly used a weekly SI in v0.1; the SI is now converted to days." }
+  },
   grippe: {
-    label: "Grippe (ILI)", color: "#38bdf8", stepDays: 7, stepName: "semaine", stepNameShort: "sem.",
+    label: { fr: "Grippe (ILI)", en: "Influenza (ILI)" }, color: "#38bdf8", stepDays: 7,
     siMinD: 2.2, siMaxD: 3.6, sdD: 1.6, winDef: 4, seuilDef: 3000, horizonDef: 8, r0: 1.5,
-    siTxt: "SI 2,2-3,6 j", siSrc: "Lessler 2016 (AJE, 10.1093/aje/kwu209) ; Cowling 2009 (Epidemiology, 10.1097/EDE.0b013e31819d1092)",
-    r0Txt: "R0 ≈ 1,5-1,8 (pandémie 2009 ajustée, 10.1111/j.1750-2659.2009.00106.x)",
-    src: "Réseau Sentinelles (INSERM, Sorbonne Université) — consultations ILI hebdo, France, 2013-2026"
+    siTxt: { fr: "SI 2,2-3,6 j", en: "SI 2.2-3.6 d" }, siSrc: { fr: "Lessler 2016 (AJE, 10.1093/aje/kwu209) ; Cowling 2009 (Epidemiology, 10.1097/EDE.0b013e31819d1092)", en: "Lessler 2016 (AJE, 10.1093/aje/kwu209); Cowling 2009 (Epidemiology, 10.1097/EDE.0b013e31819d1092)" },
+    r0Txt: { fr: "R0 ≈ 1,5-1,8 (pandémie 2009 ajustée, 10.1111/j.1750-2659.2009.00106.x)", en: "R0 ≈ 1.5-1.8 (adjusted 2009 pandemic, 10.1111/j.1750-2659.2009.00106.x)" },
+    src: { fr: "Réseau Sentinelles (INSERM, Sorbonne Université) — consultations ILI hebdo, France, 2013-2026", en: "Sentinelles network (INSERM, Sorbonne Université) — weekly ILI consultations, France, 2013-2026" },
+    meth: { fr: "Grippe : réseau Sentinelles (INSERM, Sorbonne Université), API Sentiweb, consultations ILI hebdomadaires France, 715 semaines (saisons 2013-14 à 2026-50), avec bandes d'incertitude publiées. Gel B2 : SI 2,2-3,6 j (Lessler 2016, AJE, 10.1093/aje/kwu209 ; Cowling 2009, 10.1097/EDE.0b013e31819d1092), sd ~1,6 j ; R0 pandémie 2009 ajustée 1,5-1,8 (10.1111/j.1750-2659.2009.00106.x). Le SI en jours est converti en semaines avant estimation.", en: "Influenza: Sentinelles network (INSERM, Sorbonne Université), Sentiweb API, weekly ILI consultations in France, 715 weeks (2013-14 to 2026-50 seasons), with published uncertainty bands. B2 freeze: SI 2.2-3.6 d (Lessler 2016, AJE, 10.1093/aje/kwu209; Cowling 2009, 10.1097/EDE.0b013e31819d1092), sd ~1.6 d; adjusted 2009-pandemic R0 1.5-1.8 (10.1111/j.1750-2659.2009.00106.x). The SI in days is converted to weeks before estimation." }
   },
   rougeole: {
-    label: "Rougeole", color: "#f59e0b", stepDays: 30.44, stepName: "mois", stepNameShort: "m",
+    label: { fr: "Rougeole", en: "Measles" }, color: "#f59e0b", stepDays: 30.44,
     siMinD: 12.4, siMaxD: 12.4, sdD: 5.6, winDef: 2, seuilDef: 15, horizonDef: 4, r0: 12,
-    siTxt: "SI 12,4 j", siSrc: "méta-analyse 2026 (10.1017/S0950268826101848) : SI poolé 12,4 j (IC95 11,5-13,4)",
-    r0Txt: "R0 médian poolé 11,5 (méta-analyse 2026) ; fourchette classique 12-18",
-    src: "Santé publique France — signalement obligatoire, bulletins nationaux 2025-2026"
+    siTxt: { fr: "SI 12,4 j", en: "SI 12.4 d" }, siSrc: { fr: "méta-analyse 2026 (10.1017/S0950268826101848) : SI poolé 12,4 j (IC95 11,5-13,4)", en: "2026 meta-analysis (10.1017/S0950268826101848): pooled SI 12.4 d (95% CI 11.5-13.4)" },
+    r0Txt: { fr: "R0 médian poolé 11,5 (méta-analyse 2026) ; fourchette classique 12-18", en: "Pooled median R0 11.5 (2026 meta-analysis); classic range 12-18" },
+    src: { fr: "Santé publique France — signalement obligatoire, bulletins nationaux 2025-2026", en: "Santé publique France — mandatory notification, national bulletins 2025-2026" },
+    meth: { fr: "Rougeole : Santé publique France, signalement obligatoire, cumuls mensuels des bulletins nationaux 2025-2026 (incidences = différences des cumuls ; reset annuel du cumul géré : diff négative = cumul du nouveau bulletin) + totaux annuels 2018-2025. Gel B2 : SI 12,4 j IC95 11,5-13,4 et R0 médian poolé 11,5 (méta-analyse 2026, 10.1017/S0950268826101848) ; sd supposé 5,6 j (45 % de la moyenne, convention documentée). Caveat : SI inférieur au pas mensuel → le Rt est un détecteur de croissance relative, pas un taux de reproduction classique.", en: "Measles: Santé publique France, mandatory notification, monthly cumulative counts from the 2025-2026 national bulletins (incidence = differences of cumulatives; yearly cumulative reset handled: a negative difference = the new bulletin's cumulative) + annual totals 2018-2025. B2 freeze: SI 12.4 d, 95% CI 11.5-13.4, and pooled median R0 11.5 (2026 meta-analysis, 10.1017/S0950268826101848); assumed sd 5.6 d (45% of the mean, documented convention). Caveat: SI shorter than the monthly step → the Rt is a relative growth detector, not a classic reproduction number." }
   },
   mpox: {
-    label: "Mpox (variole B)", color: "#a78bfa", stepDays: 30.44, stepName: "mois", stepNameShort: "m",
+    label: { fr: "Mpox (variole B)", en: "Mpox" }, color: "#a78bfa", stepDays: 30.44,
     siMinD: 8.7, siMaxD: 8.7, sdD: 3.9, winDef: 2, seuilDef: 30, horizonDef: 4, r0: 1.3,
-    siTxt: "SI 8,7 j", siSrc: "Charniga et al., EID 2024 (10.3201/eid3006.231095)",
-    r0Txt: "R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248)",
-    src: "Santé publique France — signalement obligatoire, bilans 2022/2025 et bulletins 2026"
+    siTxt: { fr: "SI 8,7 j", en: "SI 8.7 d" }, siSrc: { fr: "Charniga et al., EID 2024 (10.3201/eid3006.231095)", en: "Charniga et al., EID 2024 (10.3201/eid3006.231095)" },
+    r0Txt: { fr: "R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248)", en: "R ≈ 1.33 early 2022 (J Med Virol 2023, 10.1002/jmv.28248)" },
+    src: { fr: "Santé publique France — signalement obligatoire, bilans 2022/2025 et bulletins 2026", en: "Santé publique France — mandatory notification, 2022/2025 reports and 2026 bulletins" },
+    meth: { fr: "Mpox : Santé publique France, bilan 2022 (vague clade IIb, 4 975 cas déclarés dont 4 120 confirmés, série mensuelle mai-décembre 2022) + bilan 2025 (188 cas) + bulletins 2026 (vague clade Ib, 465 cas au 31/10/2026). Gel B2 : SI 8,7 j (Charniga, EID 2024, 10.3201/eid3006.231095), cohérent avec 8,5 j (EID 2023, 10.3201/eid2904.221622) ; sd supposé 3,9 j (45 %) ; R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248). Caveat : série 2022 courte (8 points) = Rt indicatif ; pas mensuels quasi-réguliers (30,44 j) alignés sur les dates de bulletin, irréguliers en pratique ; données de déclaration provisoires révisables.", en: "Mpox: Santé publique France, 2022 report (clade IIb wave, 4,975 reported cases of which 4,120 confirmed, monthly series May-December 2022) + 2025 report (188 cases) + 2026 bulletins (clade Ib wave, 465 cases as of 2026-10-31). B2 freeze: SI 8.7 d (Charniga, EID 2024, 10.3201/eid3006.231095), consistent with 8.5 d (EID 2023, 10.3201/eid2904.221622); assumed sd 3.9 d (45%); R ≈ 1.33 early 2022 (J Med Virol 2023, 10.1002/jmv.28248). Caveats: short 2022 series (8 points) = indicative Rt; near-regular monthly steps (30.44 d) aligned on bulletin dates, irregular in practice; provisional notifiable data subject to revision." }
   }
 };
 /* Séries par maladie (interface identique à getSeries) */
@@ -414,10 +426,10 @@ function disSeries(dis) {
 
 function StatBox({ label, value, sub }) {
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2">
-      <div className="text-[11px] uppercase tracking-wide text-slate-400">{label}</div>
-      <div className="text-lg font-semibold text-slate-100">{value}</div>
-      {sub ? <div className="text-[11px] text-slate-400">{sub}</div> : null}
+    <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 min-w-0 break-words">
+      <div className="text-[11px] uppercase tracking-wide text-slate-400 break-words">{label}</div>
+      <div className="text-lg font-semibold text-slate-100 leading-snug break-words">{value}</div>
+      {sub ? <div className="text-[11px] text-slate-400 break-words">{sub}</div> : null}
     </div>
   );
 }
@@ -430,18 +442,268 @@ function ParamCard({ title, children }) {
 }
 function Row({ label, value }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-1">
-      <span className="text-sm text-slate-300">{label}</span>
-      <span className="text-sm font-medium text-slate-100">{value}</span>
+    <div className="flex items-baseline justify-between gap-4 py-1 min-w-0">
+      <span className="text-sm text-slate-300 shrink-0">{label}</span>
+      <span className="text-sm font-medium text-slate-100 text-right break-words min-w-0">{value}</span>
     </div>
   );
 }
+/* ============================== IAHP FRANCE (données animales v0.3) ==============================
+   Foyers d'influenza aviaire hautement pathogène déclarés en France, par campagne (août → juillet).
+   Sources (moisson 17/12/2026) :
+   - 2020-21 (H5N8, Sud-Ouest) : 488 élevages touchés (DGAL, communiqué du 18/03/2021 : « près de 480 » ; bilan Entraid : 488).
+   - 2021-22 : 1377 foyers ; 2022-23 : 402 foyers (auto-déclaration DGAL/OMSA du 14/08/2023, événement WAHIS volailles n°4116,
+     41 départements, 72 rapports ; premier foyer 26/11/2021 Nord ; dernier foyer saison 1 le 17/05/2022 ; reprise 29/07/2022 Manche).
+   - 2023-24 : 10 foyers en élevage (données ADIS/EFSA 08/2023-07/2024 reprises dans l'avis Anses SABA2024SA0083 ;
+     bulletin épidémiologique : « sortie de crise », dix foyers déclarés).
+   - 2024-25 : 3 foyers, événement déc 2024-janv 2025 (Eure ×2, Calvados ; 33 560 volailles abattues), clôturé le 04/02/2025
+     (auto-déclaration DGAL/OMSA du 04/02/2025, événement WAHIS n°6127).
+   - 2025-26 : 156 foyers dont 125 en élevages commerciaux + 31 basse-cours/oiseaux captifs (DGAL, situation au 04/12/2026).
+   - 2026-27 (en cours) : 9 foyers au 04/12/2026 : 4 élevages commerciaux (Maine-et-Loire, Pas-de-Calais) +
+     5 basse-cours/captifs (Gironde, Seine-Maritime, Landes, Charente-Maritime) ; niveau de risque national « élevé »
+     depuis le 20/11/2026 (arrêté du 13/11/2026, DGAL).
+   Accès WAHIS : l'API wahis.woah.org refuse l'accès automatisé (constat d'environnement du 17/12/2026) ; les données
+   intégrées proviennent des publications officielles DGAL (agriculture.gouv.fr), des auto-déclarations françaises
+   publiées par l'OMSA (woah.org) et de l'avis Anses : le circuit de notification WAHIS est la source amont de toutes
+   ces publications, l'import CSV reste la voie d'alimentation automatique documentée dans l'analyseur libre. */
+const IAHP_CAMPAGNES = [["2020-21", 488], ["2021-22", 1377], ["2022-23", 402], ["2023-24", 10], ["2024-25", 3], ["2025-26", 156], ["2026-27", 9]];
+
+/* ============================== ZOOM LOGARITHMIQUE ============================== */
+const ZOOMS = [
+  { d: 91, fr: "3 mois", en: "3 mo" },
+  { d: 182, fr: "6 mois", en: "6 mo" },
+  { d: 365, fr: "1 an", en: "1 yr" },
+  { d: 730, fr: "2 ans", en: "2 yr" },
+  { d: 1461, fr: "4 ans", en: "4 yr" },
+  { d: Infinity, fr: "Tout", en: "All" }
+];
+
+/* ============================== FICHES ÉPIZOOTIES / HISTORIQUE (bilingues) ============================== */
+const EPIZO_DATA = [
+  { name: { fr: "Influenza aviaire hautement pathogène (H5Nx)", en: "Highly pathogenic avian influenza (H5Nx)" }, species: { fr: "Volailles, oiseaux sauvages", en: "Poultry, wild birds" }, r0: { fr: "1 à >3 selon le système de production (indicatif)", en: "1 to >3 depending on production system (indicative)" }, si: { fr: "2-4 j", en: "2-4 d" }, note: { fr: "Maladie la plus déclarée à l'OMSA en 2023 (rapport d'activité du directeur général, 91e session générale). Jonction H-EPI-1 du dossier RiscPredicc : la barrière d'espèce reste le goulot documenté. Données françaises réelles par campagne : voir le bloc IAHP ci-dessus dans l'onglet Épizooties.", en: "Most-reported disease at WOAH in 2023 (Director General's activity report, 91st General Session). H-EPI-1 junction of the RiscPredicc dossier: the species barrier remains the documented bottleneck. Real French per-season data: see the HPAI block in the Epizootics view." } },
+  { name: { fr: "Fièvre aphteuse", en: "Foot-and-mouth disease" }, species: { fr: "Bovins, ovins, caprins, suidés", en: "Cattle, sheep, goats, swine" }, r0: { fr: "2-4 en populations denses non vaccinées (indicatif)", en: "2-4 in dense unvaccinated populations (indicative)" }, si: { fr: "3-5 j", en: "3-5 d" }, note: { fr: "Maladie OMSA listée, potentiel de diffusion explosive en cheptel naïf.", en: "WOAH-listed disease, explosive spread potential in naive livestock." } },
+  { name: { fr: "Peste des petits ruminants (PPR)", en: "Peste des petits ruminants (PPR)" }, species: { fr: "Ovins, caprins", en: "Sheep, goats" }, r0: { fr: "2-5 selon la densité (indicatif)", en: "2-5 depending on density (indicative)" }, si: { fr: "4-6 j", en: "4-6 d" }, note: { fr: "Campagne mondiale d'éradication OMSA/FAO visant 2030.", en: "Global WOAH/FAO eradication campaign targeting 2030." } },
+  { name: { fr: "Peste porcine africaine (PPA)", en: "African swine fever (ASF)" }, species: { fr: "Suidés domestiques et sauvages", en: "Domestic and wild suids" }, r0: { fr: "1,5-3 en élevage, variable en sauvage (indicatif)", en: "1.5-3 on farms, variable in wild boar (indicative)" }, si: { fr: "5-7 j", en: "5-7 d" }, note: { fr: "Pas de vaccin disponible à l'échelle de campagne dans l'UE : la diffusion dépend fortement des pratiques (viande, biosécurité).", en: "No campaign-scale vaccine available in the EU: spread strongly depends on practices (meat, biosecurity)." } },
+  { name: { fr: "Rage", en: "Rabies" }, species: { fr: "Tous mammifères", en: "All mammals" }, r0: { fr: "1-2 en population canine non vaccinée (indicatif)", en: "1-2 in unvaccinated dog populations (indicative)" }, si: { fr: "semaines à mois", en: "weeks to months" }, note: { fr: "Intervalle sériel très long : le Rt de renouvellement court est inadapté, la fiche sert de référence.", en: "Very long serial interval: the short-renewal Rt is unsuitable, this card is a reference only." } }
+];
+const HISTO_DATA = [
+  { name: { fr: "Grippe « russe » 1889-1892", en: "Russian flu 1889-1892" }, info: { fr: "3 vagues mondiales. R0 ≈ 2 estimé en France (Valleron et al. 2010, PLoS ONE : valeur indicative, à confirmer avant tout gel B2). CFR ≈ 0,1-0,5 %. Jonction : projet « grippe russe / HCoV-OC43 » de Matthias (hypothèse d'origine zoonotique bovine, phylodynamique BEAST2).", en: "3 worldwide waves. R0 ≈ 2 estimated in France (Valleron et al. 2010, PLoS ONE: indicative value, to be confirmed before any B2 freeze). CFR ≈ 0.1-0.5%. Junction: Matthias's \"Russian flu / HCoV-OC43\" project (bovine zoonotic origin hypothesis, BEAST2 phylodynamics)." }, preset: { R0: 2.0, latent: 2, infectious: 3, cases0: 500 } },
+  { name: { fr: "Grippe « espagnole » 1918 (H1N1)", en: "Spanish flu 1918 (H1N1)" }, info: { fr: "R0 ≈ 1,4-2,0 selon les estimations classiques (Mills et al. 2004, Nature ; Ferguson et al. 2005). CFR ≈ 2-3 % (Taubenberger & Morens). Trois vagues dont une « prélude » au printemps 1918.", en: "R0 ≈ 1.4-2.0 according to classic estimates (Mills et al. 2004, Nature; Ferguson et al. 2005). CFR ≈ 2-3% (Taubenberger & Morens). Three waves including a spring 1918 \"herald\" wave." }, preset: { R0: 1.8, latent: 2, infectious: 3, cases0: 1000 } },
+  { name: { fr: "SRAS-CoV-1 (2002-2003)", en: "SARS-CoV-1 (2002-2003)" }, info: { fr: "R0 ≈ 2-4 avant les mesures de contrôle, R effectif abaissé sous 1 par isolement et traçage (Lipsitch et al. 2003). CFR ≈ 9,6 % (OMS). Exemple canonique d'épidémie arrêtée sans vaccin ni médicament.", en: "R0 ≈ 2-4 before controls, effective R brought below 1 by isolation and contact tracing (Lipsitch et al. 2003). CFR ≈ 9.6% (WHO). Canonical example of an epidemic stopped without vaccine or drug." }, preset: { R0: 3, latent: 4, infectious: 10, cases0: 10 } },
+  { name: { fr: "Peste noire 1347-1351", en: "Black Death 1347-1351" }, info: { fr: "Transmission vectorielle (puces) et pulmonaire secondaire : le modèle SEIR direct est inadapté. CFR 30-60 % dans les sources historiques. Fiche de référence uniquement, pas de simulation chargée ici.", en: "Vector-borne (fleas) and secondary pneumonic transmission: the direct SEIR model is unsuitable. CFR 30-60% in historical sources. Reference card only, no simulation loaded here." }, preset: null }
+];
+
+/* ============================== DICTIONNAIRE BILINGUE FR/EN ============================== */
+const L = {
+  stepJ: { fr: "jours", en: "days" },
+  stepW: { fr: "semaines", en: "weeks" },
+  stepM: { fr: "mois", en: "months" },
+  stepJs: { fr: "j", en: "d" },
+  stepWs: { fr: "sem.", en: "wk" },
+  stepMs: { fr: "m", en: "mo" },
+  sub: { fr: "Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Covid-19, grippe, rougeole, mpox. Héritage : app R/Shiny « T. Suchan & M. Mace » (2020-2021).", en: "Epidemics and epizootics: surveillance, R0/Rt (Cori et al. 2013, inherited from your Shiny webapp), stochastic projections, SEIR model. Covid-19, influenza, measles, mpox. Heritage: R/Shiny app \"T. Suchan & M. Mace\" (2020-2021)." },
+  bCovid: { fr: "Covid : JHU/CSSE 2021-23", en: "Covid: JHU/CSSE 2021-23" },
+  bGrippe: { fr: "Grippe : Sentinelles 2013-26", en: "Flu: Sentinelles 2013-26" },
+  bSpf: { fr: "Rougeole & mpox : SpF 2022-26", en: "Measles & mpox: SpF 2022-26" },
+  bAnimal: { fr: "IAHP France : DGAL/OMSA/Anses", en: "HPAI France: DGAL/WOAH/Anses" },
+  bTest: { fr: "Self-test M0 : 21/21 PASS", en: "M0 self-test: 21/21 PASS" },
+  frozenNote: { fr: "SI et R0 par défaut gelés (B2) pour cette maladie : voir Méthodes.", en: "SI and default R0 frozen (B2) for this disease: see Methods." },
+  disclaimer: { fr: "Prototype exploratoire. Chaque chiffre est affiché avec son mode de calcul (vue Méthodes). Les projections supposent des conditions constantes : ce ne sont jamais des prédictions certaines, et jamais un outil de décision officielle.", en: "Exploratory prototype. Every figure is shown with its calculation method (Methods view). Projections assume constant conditions: they are never certain predictions, and never an official decision tool." },
+  tSurveillance: { fr: "Surveillance", en: "Surveillance" },
+  tRt: { fr: "R0 / Rt", en: "R0 / Rt" },
+  tProj: { fr: "Projections", en: "Projections" },
+  tSeir: { fr: "Modèle SEIR", en: "SEIR model" },
+  navEpizo: { fr: "Épizooties", en: "Epizootics" },
+  navHisto: { fr: "Historique", en: "Historical" },
+  navMeth: { fr: "Méthodes", en: "Methods" },
+  zoomLbl: { fr: "Zoom (balayage ~logarithmique) :", en: "Zoom (~log sweep):" },
+  /* --- surveillance --- */
+  survTitle: { fr: "Surveillance", en: "Surveillance" },
+  harvest: { fr: "Moisson du 17/12/2026, sources et définitions exactes dans la vue Méthodes.", en: "Harvested 2026-12-17; exact sources and definitions in the Methods view." },
+  swGrippeAll: { fr: "Toutes les saisons (2013-2026) au lieu des ~6 dernières", en: "All seasons (2013-2026) instead of the last ~6" },
+  gLast: { fr: "Dernière semaine", en: "Latest week" },
+  gLastSub: { fr: "consultations ILI, France", en: "ILI consultations, France" },
+  gPeak: { fr: "Pic de la saison en cours", en: "Current-season peak" },
+  gPeakSub: { fr: "40 dernières semaines", en: "last 40 weeks" },
+  gAvg: { fr: "Moyenne hebdo 2013-2026", en: "Weekly average 2013-2026" },
+  gAvgSub: { fr: "consultations ILI, France", en: "ILI consultations, France" },
+  gN: { fr: "Semaines embarquées", en: "Embedded weeks" },
+  gNSub: { fr: "API Sentinelles, indicateur ILI", en: "Sentinelles API, ILI indicator" },
+  gBand: { fr: "IC 95 % (Sentinelles)", en: "95% CI (Sentinelles)" },
+  gInc: { fr: "Incidence ILI", en: "ILI incidence" },
+  gWeekOf: { fr: "Semaine du ", en: "Week of " },
+  isoSem: { fr: "semaine ISO ", en: "ISO week " },
+  rTot25: { fr: "Total 2025", en: "2025 total" },
+  rTot25Sub: { fr: "cas déclarés (bilan SpF)", en: "reported cases (SpF report)" },
+  r2026: { fr: "2026 (au 30 nov.)", en: "2026 (as of Nov 30)" },
+  r2026Sub: { fr: "cas déclarés, provisoire", en: "reported cases, provisional" },
+  rPeak: { fr: "Pic mensuel 2025", en: "2025 monthly peak" },
+  rPeakSub: { fr: "mi-mars → mi-avril", en: "mid-March → mid-April" },
+  rAvg: { fr: "Moyenne 2018-2019", en: "2018-2019 average" },
+  rAvgSub: { fr: "dernière grande épidémie", en: "last large epidemic" },
+  rBars: { fr: "cas déclarés (pas de bulletin)", en: "reported cases (per bulletin step)" },
+  rBarsY: { fr: "cas déclarés par an", en: "reported cases per year" },
+  m2022: { fr: "Vague 2022 (clade IIb)", en: "2022 wave (clade IIb)" },
+  m2022Sub: { fr: "dont 4 120 confirmés", en: "of which 4,120 confirmed" },
+  m2324: { fr: "2023 / 2024", en: "2023 / 2024" },
+  m2324Sub: { fr: "cas signalés", en: "reported cases" },
+  m2025: { fr: "2025", en: "2025" },
+  m2025Sub: { fr: "cas signalés (SpF)", en: "reported cases (SpF)" },
+  m2026: { fr: "2026 (au 31 oct.)", en: "2026 (as of Oct 31)" },
+  m2026Sub: { fr: "vague clade Ib, provisoire", en: "clade Ib wave, provisional" },
+  mBars22: { fr: "vague 2022 (clade IIb), cas déclarés/mois", en: "2022 wave (clade IIb), reported cases/month" },
+  mBars25: { fr: "2025 (confirmés/mois)", en: "2025 (confirmed/month)" },
+  mBars26: { fr: "2026 (clade Ib), signalés/pas", en: "2026 (clade Ib), reported/step" },
+  /* --- surveillance covid --- */
+  params: { fr: "Paramètres", en: "Parameters" },
+  cases: { fr: "Cas", en: "Cases" },
+  deaths: { fr: "Décès", en: "Deaths" },
+  logScale: { fr: "Échelle log", en: "Log scale" },
+  perCap: { fr: "Par habitant", en: "Per capita" },
+  syncL: { fr: "Synchroniser (jour 0)", en: "Synchronize (day 0)" },
+  thresh: { fr: "Seuil", en: "Threshold" },
+  jhuNote: { fr: "Incidences hebdomadaires (différences des cumuls JHU, négatifs forcés à 0). Populations : Banque mondiale 2021, arrondies. La synchronisation aligne chaque pays sur le premier jour où le seuil est atteint (l'idée « sync curves » de l'app de 2020).", en: "Weekly incidence (differences of JHU cumulatives, negatives forced to 0). Populations: World Bank 2021, rounded. Synchronization aligns each country on the first day its threshold is reached (the 2020 app's \"sync curves\" idea)." },
+  daysSince: { fr: "jours depuis le seuil", en: "days since threshold" },
+  /* --- Rt --- */
+  rtTitle: { fr: "Série analysée et paramètres du Rt", en: "Analysed series and Rt parameters" },
+  country: { fr: "Pays", en: "Country" },
+  daily: { fr: "quotidien", en: "daily" },
+  weekly: { fr: "hebdomadaire", en: "weekly" },
+  monthly: { fr: "mensuel (quasi)", en: "monthly (quasi)" },
+  siFrozen: { fr: "SI gelé (B2)", en: "SI frozen (B2)" },
+  siFrozenRow: { fr: "Intervalle sériel gelé", en: "Frozen serial interval" },
+  siConv: { fr: ". Le SI est converti dans l'unité de la série pour l'estimation.", en: ". The SI is converted into the series unit for estimation." },
+  indicator: { fr: "Indicateur", en: "Indicator" },
+  newCases: { fr: "Nouveaux cas", en: "New cases" },
+  newDeaths: { fr: "Nouveaux décès", en: "New deaths" },
+  deathsNote: { fr: "Rt sur décès = transmission d'il y a ~2-3 semaines (délai infection-décès, non corrigé).", en: "Rt on deaths = transmission from ~2-3 weeks earlier (infection-to-death delay, uncorrected)." },
+  invTime: { fr: "Temps inversé (l'affichage signature de ton app 2021)", en: "Inverted time (your 2021 app's signature display)" },
+  sendSeir: { fr: "Envoyer ce Rt vers le SEIR comme R0", en: "Send this Rt to the SEIR as R0" },
+  siMinL: { fr: "SI minimal (j)", en: "Min SI (d)" },
+  siMaxL: { fr: "SI maximal (j)", en: "Max SI (d)" },
+  frozenPanel: { fr: "SI gelé (B2), non modifiable : discipline du pré-enregistrement. Écart-type gelé : ", en: "SI frozen (B2), not adjustable: pre-registration discipline. Frozen sd: " },
+  winL: { fr: "Fenêtre (pas de la série)", en: "Window (series steps)" },
+  seuilL: { fr: "Incidence min. sur la fenêtre", en: "Min incidence over the window" },
+  rtLast: { fr: "Rt le plus récent", en: "Latest Rt" },
+  rtLastSubA: { fr: "médiane, IC 95 % : ", en: "median, 95% CI: " },
+  belowThresh: { fr: "sous le seuil", en: "below threshold" },
+  winGliss: { fr: "glissante, pas de 1", en: "rolling, step of 1" },
+  siL: { fr: "Intervalle sériel", en: "Serial interval" },
+  siSubCovid: { fr: "moyenne tirée dedans, écart-type ~1,5", en: "mean drawn within, sd ~1.5" },
+  frozenB2: { fr: "gelé B2", en: "frozen (B2)" },
+  lastWin: { fr: "Dernière fenêtre", en: "Last window" },
+  ci95: { fr: "IC 95 %", en: "95% CI" },
+  ci50: { fr: "IC 50 %", en: "50% CI" },
+  rtMed: { fr: "Rt médiane", en: "Rt median" },
+  /* --- projections --- */
+  projTitle: { fr: "Projection à court terme (équations de renouvellement)", en: "Short-term projection (renewal equations)" },
+  projSeries: { fr: "Série : ", en: "Series: " },
+  projFromRt: { fr: ". Le R est tiré de la postériori Rt de la dernière fenêtre valide ci-dessus.", en: ". R is drawn from the posterior Rt of the last valid window above." },
+  horizonL: { fr: "Horizon", en: "Horizon" },
+  scenL: { fr: "Scénario sur R", en: "Scenario on R" },
+  dispL: { fr: "Dispersion (surdispersion, plus grand = plus régulier)", en: "Dispersion (overdispersion, larger = more regular)" },
+  projNote: { fr: "400 trajectoires, binomial négatif via mélange Gamma-Poisson. Hypothèses : R constant sur l'horizon (×scénario), comportements et délais de notification inchangés.", en: "400 trajectories, negative binomial via a Gamma-Poisson mixture. Assumptions: R constant over the horizon (×scenario), behaviours and notification delays unchanged." },
+  totProj: { fr: "Total projeté sur ", en: "Total projected over " },
+  medTraj: { fr: "trajectoire médiane", en: "median trajectory" },
+  icTot: { fr: "IC 95 % du total", en: "95% CI of the total" },
+  sumBands: { fr: "somme des bandes", en: "sum of bands" },
+  peakMed: { fr: "Pic médian", en: "Median peak" },
+  anchor: { fr: "Ancrage Rt", en: "Rt anchor" },
+  applied: { fr: " appliqué", en: " applied" },
+  band95: { fr: "bande 95 %", en: "95% band" },
+  band80: { fr: "bande 80 %", en: "80% band" },
+  band50: { fr: "bande 50 %", en: "50% band" },
+  observed: { fr: "observé", en: "observed" },
+  projMed: { fr: "projection médiane", en: "median projection" },
+  /* --- SEIR --- */
+  seirTitle: { fr: "Modèle compartimental SEIR (déterministe, RK4)", en: "SEIR compartmental model (deterministic, RK4)" },
+  presets: { fr: "Presets :", en: "Presets:" },
+  r0L: { fr: "R0", en: "R0" },
+  latentL: { fr: "Durée de latence (j)", en: "Latent period (d)" },
+  infL: { fr: "Durée infectieuse (j)", en: "Infectious period (d)" },
+  horizonJ: { fr: "Horizon (j)", en: "Horizon (d)" },
+  popL: { fr: "Population", en: "Population" },
+  imm0: { fr: "Immunité initiale", en: "Initial immunity" },
+  cases0L: { fr: "Cas initiaux", en: "Initial cases" },
+  seirNote: { fr: "Latence 0 = modèle SIR. β = R0/durée infectieuse, sans natalité ni mortalité, mélange homogène (une des limites principales : le pic est surestimé par rapport à une population structurée).", en: "Zero latency = SIR model. β = R0/infectious period, no birth or death, homogeneous mixing (a main limitation: the peak is overestimated compared to a structured population)." },
+  herdL: { fr: "Seuil d'immunité collective", en: "Herd immunity threshold" },
+  peakI: { fr: "Pic d'infectieux", en: "Infectious peak" },
+  day: { fr: "jour ", en: "day " },
+  immEnd: { fr: "Immunités en fin de course", en: "Final immunity" },
+  overHorizon: { fr: "sur l'horizon simulé", en: "over the simulated horizon" },
+  reff: { fr: "R effectif initial", en: "Initial effective R" },
+  reffSub: { fr: "R0 × fraction susceptible", en: "R0 × susceptible fraction" },
+  seirS: { fr: "S (susceptibles)", en: "S (susceptible)" },
+  seirE: { fr: "E (latents)", en: "E (latent)" },
+  seirI: { fr: "I (infectieux)", en: "I (infectious)" },
+  seirR: { fr: "R (retirés)", en: "R (removed)" },
+  /* --- épizooties --- */
+  iahpTitle: { fr: "Influenza aviaire hautement pathogène — foyers déclarés en France, par campagne (données réelles v0.3)", en: "Highly pathogenic avian influenza — reported outbreaks in France, per season (real data v0.3)" },
+  iahpBars: { fr: "foyers déclarés (élevages + basse-cours)", en: "reported outbreaks (farms + backyards)" },
+  iahpStatus: { fr: "Saison 2026-27 en cours : 9 foyers au 04/12/2026 (4 élevages commerciaux : Maine-et-Loire, Pas-de-Calais ; 5 basse-cours/captifs : Gironde, Seine-Maritime, Landes, Charente-Maritime). Niveau de risque national « élevé » depuis le 20/11/2026 (DGAL). Saison 2025-26 : 156 foyers dont 125 élevages commerciaux.", en: "2026-27 season ongoing: 9 outbreaks as of 2026-12-04 (4 commercial farms: Maine-et-Loire, Pas-de-Calais; 5 backyard/captive: Gironde, Seine-Maritime, Landes, Charente-Maritime). National risk level \"high\" since 2026-11-20 (DGAL). 2025-26 season: 156 outbreaks including 125 commercial farms." },
+  iahpSrc: { fr: "Sources : DGAL (agriculture.gouv.fr, situation au 04/12/2026) ; auto-déclarations DGAL/OMSA du 14/08/2023 (saisons 2021-22 : 1377 foyers, 2022-23 : 402) et du 04/02/2025 (saison 2024-25 : 3 foyers, clôturé le 04/02/2025) ; avis Anses SABA2024SA0083 (saison 2023-24 : 10 foyers, données ADIS/EFSA) ; bilan 2020-21 : 488 élevages (DGAL 18/03/2021, Entraid). L'API WAHIS (wahis.woah.org) refuse l'accès automatisé : le circuit WAHIS reste la source amont, alimenté ici via les publications officielles et l'import CSV de l'analyseur libre.", en: "Sources: DGAL (agriculture.gouv.fr, situation as of 2026-12-04); DGAL/WOAH self-declarations of 2023-08-14 (2021-22: 1,377 outbreaks; 2022-23: 402) and 2025-02-04 (2024-25: 3 outbreaks, closed 2025-02-04); Anses opinion SABA2024SA0083 (2023-24: 10 outbreaks, ADIS/EFSA data); 2020-21 report: 488 farms (DGAL 2021-03-18, Entraid). The WAHIS API (wahis.woah.org) rejects automated access: WAHIS remains the upstream source, fed here through official publications and the CSV import of the free-series analyzer." },
+  iahpCur: { fr: "Saison en cours (2026-27)", en: "Current season (2026-27)" },
+  iahpCurSub: { fr: "foyers au 04/12/2026, provisoire", en: "outbreaks as of 2026-12-04, provisional" },
+  iahpWorst: { fr: "Pire saison (2021-22)", en: "Worst season (2021-22)" },
+  iahpWorstSub: { fr: "foyers déclarés (auto-déclaration DGAL/OMSA)", en: "reported outbreaks (DGAL/WOAH self-declaration)" },
+  iahpTot: { fr: "Total 2020-2027", en: "Total 2020-2027" },
+  iahpTotSub: { fr: "foyers, toutes campagnes embarquées", en: "outbreaks across embedded seasons" },
+  species: { fr: "Espèces", en: "Species" },
+  r0Lit: { fr: "R0 (littérature)", en: "R0 (literature)" },
+  siL2: { fr: "Intervalle sériel", en: "Serial interval" },
+  anTitle: { fr: "Analyseur de série libre (foyers WAHIS, cas en élevage, consultations cliniques...)", en: "Free-series analyzer (WAHIS outbreaks, farm cases, clinical consultations...)" },
+  anPaste: { fr: "Colle ta série (valeurs séparées par des espaces, virgules, retours à la ligne ; un point par jour ou par semaine)", en: "Paste your series (values separated by spaces, commas, newlines; one point per day or week)" },
+  anGo: { fr: "Analyser la série", en: "Analyze the series" },
+  anCsv: { fr: "Import CSV/TXT (WAHIS : exporter les nouveaux foyers par semaine, la dernière colonne de chaque ligne est prise)", en: "CSV/TXT import (WAHIS: export new outbreaks per week; the last column of each row is taken)" },
+  anSiMean: { fr: "SI moyen (pas de la série)", en: "Mean SI (series steps)" },
+  anSiSd: { fr: "Écart-type SI", en: "SI standard deviation" },
+  anWin: { fr: "Fenêtre", en: "Window" },
+  anSeuil: { fr: "Seuil moyen", en: "Mean threshold" },
+  anHor: { fr: "Horizon de projection", en: "Projection horizon" },
+  anDisp: { fr: "Dispersion", en: "Dispersion" },
+  anNote: { fr: "Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici ou importe le CSV directement (l'accès API automatique est bloqué, voir la note IAHP ci-dessus).", en: "The same estimators as for the human series: Cori Rt then stochastic projection. For WOAH/WAHIS data: export new outbreaks per period and paste them here or import the CSV directly (automated API access is blocked, see the HPAI note above)." },
+  anShort: { fr: "Série trop courte : au moins 14 points sont nécessaires.", en: "Series too short: at least 14 points are required." },
+  anLastRt: { fr: "Dernier Rt (médiane)", en: "Latest Rt (median)" },
+  anPoints: { fr: "Points analysés", en: "Points analyzed" },
+  anProjTot: { fr: "Projection totale (médiane)", en: "Total projection (median)" },
+  anObs: { fr: "série observée", en: "observed series" },
+  anProjBand: { fr: "projection IC 95 %", en: "projection 95% CI" },
+  anRtRight: { fr: "Rt (échelle droite)", en: "Rt (right axis)" },
+  /* --- historique --- */
+  histoIntro: { fr: "Chaque fiche donne des paramètres indicatifs de la littérature. « Charger dans le SEIR » paramètre le modèle avec ces valeurs : c'est une simulation paramétrique, jamais une reconstitution de données historiques. Statut B2 : valeurs à figer avant toute analyse.", en: "Each card gives indicative parameters from the literature. \"Load into SEIR\" sets the model with these values: it is a parametric simulation, never a reconstruction of historical data. B2 status: values to be frozen before any analysis." },
+  loadSeirB: { fr: "Charger dans le SEIR", en: "Load into SEIR" },
+  seirUnfit: { fr: "SEIR inadapté", en: "SEIR unsuitable" },
+  /* --- méthodes --- */
+  methTitle: { fr: "Matériel & méthodes", en: "Materials & methods" },
+  methFor: { fr: "Maladie sélectionnée : ", en: "Selected disease: " },
+  methShared: { fr: "Méthodes partagées (toutes maladies)", en: "Shared methods (all diseases)" },
+  methB2: { fr: "Règle B2 commune : SI et R0 par maladie gelés dans l'app (non modifiables), convention documentée sd = 45 % de la moyenne quand l'écart-type n'est pas publié ; jamais d'attribution causale sur la base d'une corrélation ; données de déclaration provisoires révisables.", en: "Common B2 rule: per-disease SI and R0 frozen in the app (not adjustable), documented convention sd = 45% of the mean when the standard deviation is unpublished; never a causal attribution from a correlation; provisional notifiable data subject to revision." },
+  footer: { fr: "EpiPredicc v0.3 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display & analysis » (T. Suchan & M. Mace, 2020-2021). v0.3 : navigation à plat + Méthodes contextuelles, zoom logarithmique, interface bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses).", en: "EpiPredicc v0.3 (2026-12-17) - prototype within the RiscPredicc project. Heritage: \"SARS-CoV-2 pandemics data display & analysis\" (T. Suchan & M. Mace, 2020-2021). v0.3: flat navigation + contextual Methods, logarithmic zoom, bilingual FR/EN interface, French HPAI data (DGAL/WOAH/Anses)." }
+};
+const METH_SHARED = [
+  { title: { fr: "Rt (méthode de Cori et al. 2013, celle du package EpiEstim)", en: "Rt (Cori et al. 2013, the EpiEstim package method)" },
+    body: { fr: "Modèle de renouvellement, estimation bayésienne par fenêtre glissante de W points : R | I ~ Gamma(a0 + Σ I_t ; 1/(1/b0 + Σ Λ_t)), avec prior Gamma(a0=1, b0=5) (défaut d'EpiEstim), Λ_t = Σ_k w_k I_(t-k) (infectiosité totale). L'intervalle sériel discret w est calibré pour que sa moyenne et son écart-type effectifs correspondent aux paramètres tirés : moyenne ~ Uniforme[SI min ; SI max], écart-type ~ Normale(1,5 ; 0,5) tronquée [0,5 ; 2,5] pour covid, écart-type gelé pour les autres maladies, esprit « uncertain_si », 8 tirages, 80 échantillons par tirage. Quantiles empiriques. Fenêtres dont l'incidence moyenne est sous le seuil : pas d'estimation. Générateur déterministe (graine 20261217).", en: "Renewal model, Bayesian estimation over a rolling window of W points: R | I ~ Gamma(a0 + Σ I_t; 1/(1/b0 + Σ Λ_t)), with prior Gamma(a0=1, b0=5) (EpiEstim default), Λ_t = Σ_k w_k I_(t-k) (total infectivity). The discrete serial interval w is calibrated so that its effective mean and standard deviation match the drawn parameters: mean ~ Uniforme[SI min; SI max], sd ~ Normal(1.5; 0.5) truncated [0.5; 2.5] for covid, frozen sd for the other diseases, \"uncertain_si\" spirit, 8 draws, 80 samples per draw. Empirical quantiles. Windows whose mean incidence is below the threshold: no estimate. Deterministic generator (seed 20261217)." } },
+  { title: { fr: "Projections à court terme", en: "Short-term projections" },
+    body: { fr: "Processus de renouvellement stochastique : R tiré dans la postériori de la dernière fenêtre valide (×scénario), incidence simulée par binomial négatif via mélange Gamma-Poisson (moyenne R·Λ, dispersion φ), 400 trajectoires, bandes 50/80/95 %. Hypothèses fortes : R constant, pas de changement de comportement ni de sous-déclaration variable. Ces projections sont des « que se passerait-il si », jamais des prédictions certaines. Propriété statistique : la médiane composée est légèrement inférieure à la trajectoire issue du R médian (loi des processus de branchement), surtout si R estimé proche de 1 ; la moyenne des trajectoires, elle, est conservée.", en: "Stochastic renewal process: R drawn from the posterior of the last valid window (×scenario), incidence simulated as negative binomial via a Gamma-Poisson mixture (mean R·Λ, dispersion φ), 400 trajectories, 50/80/95% bands. Strong assumptions: constant R, no behaviour change, no varying under-reporting. These projections are \"what would happen if\" scenarios, never certain predictions. Statistical property: the composed median is slightly below the trajectory from the median R (branching-process law), especially when the estimated R is near 1; the trajectory mean is preserved." } },
+  { title: { fr: "Modèle SEIR", en: "SEIR model" },
+    body: { fr: "Déterministe, RK4 avec 4 sous-pas par jour : S' = -βSI/N, E' = βSI/N - σE, I' = σE - γI, R' = γI, avec β = R0/durée infectieuse, σ = 1/latence, γ = 1/durée infectieuse. Latence nulle = SIR. Population fermée, mélange homogène.", en: "Deterministic, RK4 with 4 sub-steps per day: S' = -βSI/N, E' = βSI/N - σE, I' = σE - γI, R' = γI, with β = R0/infectious period, σ = 1/latent period, γ = 1/infectious period. Zero latency = SIR. Closed population, homogeneous mixing." } },
+  { title: { fr: "Validation (esprit M0 du dossier RiscPredicc)", en: "Validation (RiscPredicc M0 spirit)" },
+    body: { fr: "Batterie v0.3 : 21/21 PASS (longueurs des séries et totaux grippe 715 semaines / rougeole 812 = 693 + 119, reset annuel géré / mpox 4 975 ; Rt grippe pic hivernal 2024-25 > 1,2 et creux d'août < 1,05 ; Rt rougeole et mpox > 1 en phase de croissance ; projection R=1 stable ; gels B2 exacts ; SEIR rougeole R0 12 : pic > 5 M et immunité de troupeau ; IAHP 2 445 foyers sur 7 campagnes ; fiches bilingues ; R récupéré 1,62 vs vrai ~1,77 sur croissance exponentielle) + 33/33 rendus (4 maladies × 4 onglets, vues épizooties/historique/méthodes, répliques anglaises et crans de zoom). Self-test moteur v0.1 conservé : SI discret exact à 0,005 ; conservation stricte du SEIR.", en: "v0.3 battery: 21/21 PASS (series lengths and totals: flu 715 weeks / measles 812 = 693 + 119 with yearly reset handled / mpox 4,975; flu Rt winter 2024-25 peak > 1.2 and August trough < 1.05; measles and mpox Rt > 1 in growth phases; R=1 projection stable; exact B2 freezes; measles SEIR R0 12: peak > 5M and herd immunity; HPAI 2,445 outbreaks over 7 seasons; bilingual cards; R recovered 1.62 vs true ~1.77 on exponential growth) + 33/33 renders (4 diseases × 4 tabs, epizootics/historical/methods views, English replicas and zoom steps). v0.1 engine self-test kept: discrete SI mean exact to 0.005; strict SEIR conservation." } },
+  { title: { fr: "Limites et discipline", en: "Limitations and discipline" },
+    body: { fr: "Délais et corrections de notification, sous-déclaration, agrégats hebdomadaires, Rt sur décès décalé de ~2-3 semaines sans correction. Règle B2 : un chiffre = un mode de calcul ; jamais d'attribution causale sur la base d'une corrélation ; les valeurs de R0 des fiches (épizooties, historique) sont indicatives et issues de la littérature : à figer avant toute analyse. Le zoom d'affichage ne modifie jamais l'estimation : Rt, projections et seuils sont calculés sur la série complète.", en: "Notification delays and corrections, under-reporting, weekly aggregates, deaths-based Rt shifted ~2-3 weeks without correction. B2 rule: one figure = one calculation method; never a causal attribution from a correlation; the R0 values of the cards (epizootics, historical) are indicative and from the literature: to be frozen before any analysis. The display zoom never changes the estimation: Rt, projections and thresholds are computed on the full series." } },
+  { title: { fr: "Généalogie", en: "Genealogy" },
+    body: { fr: "App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan & M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : méthode de Cori réimplémentée en JavaScript, projections + SEIR + épizooties + historique ; v0.2 : grippe, rougeole, mpox sourcés, SI/R0 gelés B2, import CSV, correction du SI des séries hebdo ; v0.3 : navigation à plat, Méthodes contextuelles, zoom logarithmique, bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses), corrections de débordement.", en: "2020 Shiny app (EG R0, R0 package, rolling window, ribbon) by T. Suchan & M. Mace; app_complete.R 2021 (migration to EpiEstim \"uncertain_si\", adjustable SI min/max, inverted time, R0=1 line); EpiPredicc v0.1 (December 2026): Cori method reimplemented in JavaScript, projections + SEIR + epizootics + historical; v0.2: sourced influenza, measles, mpox, frozen B2 SI/R0, CSV import, weekly-SI fix; v0.3: flat navigation, contextual Methods, logarithmic zoom, bilingual FR/EN, French HPAI data (DGAL/WOAH/Anses), overflow fixes." } }
+];
+
 const tabBtn = "data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300 px-3 py-1.5 rounded-md text-sm";
 
 /* ============================== APPLICATION ============================== */
 export default function App() {
   const [tab, setTab] = useState("surveillance");
   const [disease, setDisease] = useState("covid");
+  const [view, setView] = useState("covid");
+  const [lang, setLang] = useState("fr");
+  const [zoom, setZoom] = useState(5);
   const [grippeAll, setGrippeAll] = useState(false);
   const [selCountries, setSelCountries] = useState(["France", "Italy", "Germany", "Spain"]);
   const [metric, setMetric] = useState("cases");
@@ -466,16 +728,22 @@ export default function App() {
 
   const series = useMemo(() => (disease === "covid" ? getSeries(rtCountry, rtMetric) : disSeries(disease)), [disease, rtCountry, rtMetric]);
   const isDaily = series.step === 1;
+  const t = (k) => (L[k] ? L[k][lang] : k);
   const stepDays = series.step === 1 ? 1 : (disease === "covid" ? 7 : DIS[disease].stepDays);
-  const stepName = series.step === 1 ? "jours" : (disease === "covid" ? "semaines" : "mois");
-  const stepShort = series.step === 1 ? "j" : (disease === "covid" ? "sem." : "m");
+  const stepName = series.step === 1 ? t("stepJ") : (disease === "covid" ? t("stepW") : t("stepM"));
+  const stepShort = series.step === 1 ? t("stepJs") : (disease === "covid" ? t("stepWs") : t("stepMs"));
   const sdDaysM = disease === "covid" ? 1.5 : DIS[disease].sdD;
   const sdDaysS = disease === "covid" ? 0.5 : 0;
   const setDis = (d) => {
     setDisease(d);
+    setView(d);
+    setTab("surveillance");
     if (d === "covid") { setSiMin(4); setSiMax(8); setRtWindow(7); setRtSeuil(10); setHorizon(28); }
     else { const c = DIS[d]; setSiMin(c.siMinD); setSiMax(c.siMaxD); setRtWindow(c.winDef); setRtSeuil(c.seuilDef); setHorizon(c.horizonDef); }
   };
+  const zoomD = ZOOMS[zoom].d;
+  const zoomN = (stepD) => (zoomD === Infinity ? Infinity : Math.max(8, Math.ceil(zoomD / stepD)));
+  const zoomSlice = (arr, n) => (n === Infinity ? arr : arr.slice(Math.max(0, arr.length - n)));
   const rt = useMemo(() => estimateRt(series.values, {
     siMin: siMin / stepDays, siMax: siMax / stepDays,
     sdMean: sdDaysM / stepDays, sdSd: sdDaysS / stepDays,
@@ -491,7 +759,7 @@ export default function App() {
   const customRes = useMemo(() => {
     if (!customReq) return null;
     const nums = customReq.split(/[\s,;]+/).map(Number).filter((x) => Number.isFinite(x) && x >= 0);
-    if (nums.length < 14) return { error: "Série trop courte : au moins 14 points sont nécessaires." };
+    if (nums.length < 14) return { error: "SHORT" };
     const p = customParams;
     const est = estimateRt(nums, { siMin: p.siMean, siMax: p.siMean, window: Math.max(2, Math.min(nums.length - 2, p.win)), step: 1, minMean: p.seuil });
     let li = null;
@@ -504,10 +772,11 @@ export default function App() {
     const rows = [];
     for (let wi = 0; wi < rt.windows.length; wi++) {
       if (rt.med[wi] === null) continue;
-      rows.push({ x: wi, lab: series.labels[rt.windows[wi].e], med: rt.med[wi], b50: [rt.q25[wi], rt.q75[wi]], b95: [rt.lo[wi], rt.hi[wi]] });
+      rows.push({ lab: series.labels[rt.windows[wi].e], med: rt.med[wi], b50: [rt.q25[wi], rt.q75[wi]], b95: [rt.lo[wi], rt.hi[wi]] });
     }
-    return invTime ? rows.slice().reverse().map((r, i) => ({ ...r, x: i })) : rows.map((r, i) => ({ ...r, x: i }));
-  }, [rt, series, invTime]);
+    const vis = zoomSlice(rows, zoomN(stepDays));
+    return (invTime ? vis.slice().reverse() : vis).map((r, i) => ({ ...r, x: i }));
+  }, [rt, series, invTime, zoom, stepDays]);
 
   const survData = useMemo(() => {
     const rows = [];
@@ -549,7 +818,10 @@ export default function App() {
     }
     if (disease === "rougeole") {
       const rows = [];
-      for (let i = 1; i < ROUGEOLE_CUMULS.length; i++) rows.push({ lab: ROUGEOLE_CUMULS[i][2], cas: ROUGEOLE_CUMULS[i][1] - ROUGEOLE_CUMULS[i - 1][1] });
+      for (let i = 1; i < ROUGEOLE_CUMULS.length; i++) {
+        const d = ROUGEOLE_CUMULS[i][1] - ROUGEOLE_CUMULS[i - 1][1];
+        rows.push({ lab: ROUGEOLE_CUMULS[i][2], cas: d < 0 ? ROUGEOLE_CUMULS[i][1] : d });
+      }
       return { kind: "rougeole", rows, annuel: ROUGEOLE_ANNUEL.map((a) => ({ lab: String(a.annee), cas: a.cas })) };
     }
     if (disease === "mpox") {
@@ -562,14 +834,15 @@ export default function App() {
 
   const projChart = useMemo(() => {
     if (!proj) return [];
-    const n = series.values.length;
-    const rows = series.values.map((v, i) => ({ x: i, lab: series.labels[i], obs: v }));
+    const obs = zoomSlice(series.values, zoomN(stepDays));
+    const start = series.values.length - obs.length;
+    const rows = obs.map((v, i) => ({ x: i, lab: series.labels[start + i], obs: v }));
     for (let h = 0; h < proj.length; h++) {
-      const i = n + h;
+      const i = rows.length + h;
       rows[i] = { x: i, lab: "+" + (h + 1), med: proj[h].med, b50: [proj[h].lo50, proj[h].hi50], b80: [proj[h].lo80, proj[h].hi80], b95: [proj[h].lo95, proj[h].hi95] };
     }
     return rows;
-  }, [proj, series]);
+  }, [proj, series, zoom, stepDays]);
 
   const projRead = useMemo(() => {
     if (!proj) return null;
@@ -587,28 +860,20 @@ export default function App() {
 
   const loadSeir = (preset) => {
     setSeir({ R0: preset.R0, pop: preset.pop || 67500000, latent: preset.latent, infectious: preset.infectious, immune0: preset.immune0 || 0, cases0: preset.cases0 || 100, horizon: 180 });
+    setView(disease);
     setTab("seir");
   };
   const sendRtToSeir = () => {
     if (lastIdx === null) return;
     setSeir((s) => ({ ...s, R0: Math.round(rt.med[lastIdx] * 100) / 100 }));
+    setView(disease);
     setTab("seir");
   };
 
-  const EPIZO = [
-    { name: "Influenza aviaire hautement pathogène (H5Nx)", species: "Volailles, oiseaux sauvages", r0: "1 à >3 selon le système d'éproduction (indicatif)", si: "2-4 j", note: "Maladie la plus déclarée à l'OMSA en 2023 (rapport d'activés du directeur général, 91e session générale). Jonction H-EPI-1 du dossier RiscPredicc : la barrière d'espèce reste le goulot documenté." },
-    { name: "Fièvre aphteuse", species: "Bovins, ovins, caprins, suidés", r0: "2-4 en populations denses non vaccinées (indicatif)", si: "3-5 j", note: "Maladie OMSA listée, potentiel de diffusion explosive en cheptel naïf." },
-    { name: "Peste des petits ruminants (PPR)", species: "Ovins, caprins", r0: "2-5 selon la densité (indicatif)", si: "4-6 j", note: "Campagne mondiale d'éradication OMSA/FAO visant 2030." },
-    { name: "Peste porcine africaine (PPA)", species: "Suidés domestiques et sauvages", r0: "1,5-3 en élevage, variable en sauvage (indicatif)", si: "5-7 j", note: "Pas de vaccin disponible à l'échelle de campagne dans l'UE : la diffusion dépend fortement des pratiques (viande, biosécurité)." },
-    { name: "Rage", species: "Tous mammifères", r0: "1-2 en population canine non vaccinée (indicatif)", si: "semaines à mois", note: "Intervalle sériel très long : le Rt de renouvellement court est inadapté, la fiche sert de référence." }
-  ];
-  const HISTO = [
-    { name: "Grippe « russe » 1889-1892", info: "3 vagues mondiales. R0 ≈ 2 estimé en France (Valleron et al. 2010, PLoS ONE : valeur indicative, à confirmer avant tout gel B2). CFR ≈ 0,1-0,5 %. Jonction : projet « grippe russe / HCoV-OC43 » de Matthias (hypothèse d'origine zoonotique bovine, phylodynamique BEAST2).", preset: { R0: 2.0, latent: 2, infectious: 3, cases0: 500 } },
-    { name: "Grippe « espagnole » 1918 (H1N1)", info: "R0 ≈ 1,4-2,0 selon les estimations classiques (Mills et al. 2004, Nature ; Ferguson et al. 2005). CFR ≈ 2-3 % (Taubenberger & Morens). Trois vagues dont une « prélude » au printemps 1918.", preset: { R0: 1.8, latent: 2, infectious: 3, cases0: 1000 } },
-    { name: "SRAS-CoV-1 (2002-2003)", info: "R0 ≈ 2-4 avant les mesures de contrôle, R effectif abaissé sous 1 par isolement et traçage (Lipsitch et al. 2003). CFR ≈ 9,6 % (OMS). Exemple canonique d'épidémie arrêtée sans vaccin ni médicament.", preset: { R0: 3, latent: 4, infectious: 10, cases0: 10 } },
-    { name: "Peste noire 1347-1351", info: "Transmission vectorielle (puces) et pulmonaire secondaire : le modèle SEIR direct est inadapté. CFR 30-60 % dans les sources historiques. Fiche de référence uniquement, pas de simulation chargée ici.", preset: null }
-  ];
-
+  const EPIZO = EPIZO_DATA.map((d) => ({ name: d.name[lang], species: d.species[lang], r0: d.r0[lang], si: d.si[lang], note: d.note[lang] }));
+  const HISTO = HISTO_DATA.map((h) => ({ name: h.name[lang], info: h.info[lang], preset: h.preset }));
+  const gRows = disease === "grippe" && survDis ? zoomSlice(survDis.rows, zoomN(7)) : [];
+  const survCovid = disease === "covid" ? (sync ? survData : zoomSlice(survData, zoomN(7))) : [];
   const tooltipStyle = { backgroundColor: "#1e293b", border: "1px solid #475569", borderRadius: 8, fontSize: 12 };
 
   return (
@@ -616,79 +881,93 @@ export default function App() {
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.2</span></h1>
-            <p className="text-sm text-slate-400">Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Covid-19, grippe, rougeole, mpox. Héritage : app R/Shiny « T. Suchan &amp; M. Mace » (2020-2021).</p>
+            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.3</span></h1>
+            <p className="text-sm text-slate-400 max-w-3xl">{t("sub")}</p>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Covid : JHU/CSSE 2021-23</Badge>
-            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Grippe : Sentinelles 2013-26</Badge>
-            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Rougeole &amp; mpox : SpF 2022-26</Badge>
-            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Self-test M0 : 6/6 PASS</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">{t("bCovid")}</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">{t("bGrippe")}</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">{t("bSpf")}</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">{t("bAnimal")}</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">{t("bTest")}</Badge>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs uppercase tracking-wide text-slate-500">Maladie :</span>
-          {[["covid", "Covid-19"], ["grippe", "Grippe (ILI)"], ["rougeole", "Rougeole"], ["mpox", "Mpox"]].map(([d, lab]) => (
-            <button key={d} onClick={() => setDis(d)} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (disease === d ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
-              {lab}
+          {["covid", "grippe", "rougeole", "mpox"].map((d) => (
+            <button key={d} onClick={() => setDis(d)} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (view === d ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
+              {DIS[d].label[lang]}
             </button>
           ))}
-          {disease !== "covid" ? <span className="text-[11px] text-amber-300/90">SI et R0 par défaut gelés (B2) pour cette maladie : voir onglet Méthodes.</span> : null}
+          <span className="w-px h-4 bg-slate-700 mx-1"></span>
+          {[["epizo", t("navEpizo")], ["histo", t("navHisto")], ["meth", t("navMeth")]].map((p) => (
+            <button key={p[0]} onClick={() => setView(p[0])} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (view === p[0] ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
+              {p[1]}
+            </button>
+          ))}
+          <span className="w-px h-4 bg-slate-700 mx-1"></span>
+          {[["fr", "FR"], ["en", "EN"]].map((p) => (
+            <button key={p[0]} onClick={() => setLang(p[0])} className={"px-2.5 py-1 rounded-md text-xs border transition-colors " + (lang === p[0] ? "border-sky-400 bg-sky-900/50 text-sky-200 font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
+              {p[1]}
+            </button>
+          ))}
+          {disease !== "covid" ? <span className="text-[11px] text-amber-300/90">{t("frozenNote")}</span> : null}
         </div>
-        <div className="text-[12px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-md px-3 py-2">
-          Prototype exploratoire. Chaque chiffre est affiché avec son mode de calcul (onglet Méthodes). Les projections supposent des conditions constantes : ce ne sont jamais des prédictions certaines, et jamais un outil de décision officielle.
-        </div>
+        <div className="text-[12px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-md px-3 py-2">{t("disclaimer")}</div>
 
+        {["covid", "grippe", "rougeole", "mpox"].includes(view) ? (
         <Tabs value={tab} onValueChange={setTab} className="space-y-4">
           <TabsList className="bg-slate-900 border border-slate-700 flex flex-wrap gap-1 h-auto p-1">
-            <TabsTrigger value="surveillance" className={tabBtn}>Surveillance</TabsTrigger>
-            <TabsTrigger value="rt" className={tabBtn}>R0 / Rt</TabsTrigger>
-            <TabsTrigger value="proj" className={tabBtn}>Projections</TabsTrigger>
-            <TabsTrigger value="seir" className={tabBtn}>Modèle SEIR</TabsTrigger>
-            <TabsTrigger value="epizo" className={tabBtn}>Épizooties</TabsTrigger>
-            <TabsTrigger value="histo" className={tabBtn}>Historique</TabsTrigger>
-            <TabsTrigger value="meth" className={tabBtn}>Méthodes</TabsTrigger>
+            <TabsTrigger value="surveillance" className={tabBtn}>{t("tSurveillance")}</TabsTrigger>
+            <TabsTrigger value="rt" className={tabBtn}>{t("tRt")}</TabsTrigger>
+            <TabsTrigger value="proj" className={tabBtn}>{t("tProj")}</TabsTrigger>
+            <TabsTrigger value="seir" className={tabBtn}>{t("tSeir")}</TabsTrigger>
           </TabsList>
 
           {/* ==================== SURVEILLANCE ==================== */}
           <TabsContent value="surveillance" className="space-y-3">
             {disease !== "covid" && survDis ? (
               <div className="space-y-3">
-                <ParamCard title={"Surveillance — " + DIS[disease].label}>
-                  <div className="text-xs text-slate-400">{DIS[disease].src}. Moisson du 17/12/2026, sources et définitions exactes dans l'onglet Méthodes.</div>
+                <ParamCard title={t("survTitle") + " - " + DIS[disease].label[lang]}>
+                  <div className="text-xs text-slate-400">{DIS[disease].src[lang]}. {t("harvest")}</div>
                   {disease === "grippe" ? (
-                    <div className="flex items-center gap-2"><Switch checked={grippeAll} onCheckedChange={setGrippeAll} id="sw-gall" /><Label htmlFor="sw-gall" className="text-xs">Toutes les saisons (2013-2026) au lieu des ~6 dernières</Label></div>
+                    <div className="flex items-center gap-2"><Switch checked={grippeAll} onCheckedChange={setGrippeAll} id="sw-gall" /><Label htmlFor="sw-gall" className="text-xs">{t("swGrippeAll")}</Label></div>
                   ) : null}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                    {survDis.kind === "grippe" ? (
-                      <StatBox label="Dernière semaine" value={nf0.format(survDis.last)} sub={"semaine ISO " + GRIPPE_WEEKS[GRIPPE_INC.length - 1]} />
-                    ) : null}
-                    {survDis.kind === "grippe" ? <StatBox label="Pic de la saison en cours" value={nf0.format(survDis.seasonMax)} sub={"semaine ISO " + survDis.seasonSem + " (40 dernières semaines)"} /> : null}
-                    {survDis.kind === "grippe" ? <StatBox label="Moyenne hebdo 2013-2026" value={nf0.format(survDis.total / survDis.n)} sub="consultations ILI, France" /> : null}
-                    {survDis.kind === "grippe" ? <StatBox label="Semaines embarquées" value={String(survDis.n)} sub="API Sentinelles, indicateur ILI" /> : null}
-                    {survDis.kind === "rougeole" ? <StatBox label="Total 2025" value="873" sub="cas déclarés (bilan SpF)" /> : null}
-                    {survDis.kind === "rougeole" ? <StatBox label="2026 (au 30 nov.)" value="119" sub="cas déclarés, provisoire" /> : null}
-                    {survDis.kind === "rougeole" ? <StatBox label="Pic mensuel 2025" value="247" sub="mi-mars → mi-avril" /> : null}
-                    {survDis.kind === "rougeole" ? <StatBox label="Moyenne 2018-2019" value="≈ 2 778/an" sub="dernière grande épidémie" /> : null}
-                    {survDis.kind === "mpox" ? <StatBox label="Vague 2022 (clade IIb)" value="4 975" sub="dont 4 120 confirmés" /> : null}
-                    {survDis.kind === "mpox" ? <StatBox label="2023 / 2024" value="222 / 52" sub="cas signalés" /> : null}
-                    {survDis.kind === "mpox" ? <StatBox label="2025" value="188" sub="cas signalés (SpF)" /> : null}
-                    {survDis.kind === "mpox" ? <StatBox label="2026 (au 31 oct.)" value="465" sub="vague clade Ib, provisoire" /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label={t("gLast")} value={nf0.format(survDis.last)} sub={t("isoSem") + GRIPPE_WEEKS[GRIPPE_INC.length - 1]} /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label={t("gPeak")} value={nf0.format(survDis.seasonMax)} sub={t("isoSem") + survDis.seasonSem + " (" + t("gPeakSub") + ")"} /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label={t("gAvg")} value={nf0.format(survDis.total / survDis.n)} sub={t("gAvgSub")} /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label={t("gN")} value={String(survDis.n)} sub={t("gNSub")} /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label={t("rTot25")} value="873" sub={t("rTot25Sub")} /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label={t("r2026")} value="119" sub={t("r2026Sub")} /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label={t("rPeak")} value="247" sub={t("rPeakSub")} /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label={t("rAvg")} value="2 778/an" sub={t("rAvgSub")} /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label={t("m2022")} value="4 975" sub={t("m2022Sub")} /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label={t("m2324")} value="222 / 52" sub={t("m2324Sub")} /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label={t("m2025")} value="188" sub={t("m2025Sub")} /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label={t("m2026")} value="465" sub={t("m2026Sub")} /> : null}
                   </div>
                 </ParamCard>
                 {survDis.kind === "grippe" ? (
-                  <div className="h-[420px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <ComposedChart data={survDis.rows} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
-                        <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
-                        <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} interval={Math.max(1, Math.floor(survDis.rows.length / 14))} tickFormatter={(x) => (survDis.rows[x] ? survDis.rows[x].lab : "")} />
-                        <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
-                        <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (survDis.rows[x] ? "Semaine du " + survDis.rows[x].lab : "")} formatter={(v, n) => (Array.isArray(v) ? "[" + nf0.format(v[0]) + " ; " + nf0.format(v[1]) + "]" : nf0.format(v))} />
-                        <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Area dataKey="band" name="IC 95 % (Sentinelles)" stroke="none" fill="#38bdf8" fillOpacity={0.15} />
-                        <Line type="monotone" dataKey="inc" name="Incidence ILI" stroke="#38bdf8" strokeWidth={1.8} dot={false} />
-                      </ComposedChart>
-                    </ResponsiveContainer>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <span className="text-[11px] text-slate-500 mr-1">{t("zoomLbl")}</span>
+                      {ZOOMS.map((z, i) => (
+                        <button key={i} onClick={() => setZoom(i)} className={"px-2 py-0.5 rounded text-[11px] border " + (zoom === i ? "border-slate-300 bg-slate-700 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500")}>{z[lang]}</button>
+                      ))}
+                    </div>
+                    <div className="h-[420px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={gRows} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                          <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                          <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} interval={zoomD === Infinity ? Math.max(1, Math.floor(survDis.rows.length / 14)) : 0} tickFormatter={(x) => (gRows[x] ? gRows[x].lab : "")} />
+                          <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                          <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (gRows[x] ? t("gWeekOf") + gRows[x].lab : "")} formatter={(v) => (Array.isArray(v) ? "[" + nf0.format(v[0]) + " ; " + nf0.format(v[1]) + "]" : nf0.format(v))} />
+                          <Legend wrapperStyle={{ fontSize: 11 }} />
+                          <Area dataKey="band" name={t("gBand")} stroke="none" fill="#38bdf8" fillOpacity={0.15} />
+                          <Line type="monotone" dataKey="inc" name={t("gInc")} stroke="#38bdf8" strokeWidth={1.8} dot={false} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
                 ) : null}
                 {survDis.kind === "rougeole" ? (
@@ -700,7 +979,7 @@ export default function App() {
                           <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={1} angle={-30} textAnchor="end" height={48} />
                           <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
                           <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
-                          <Bar dataKey="cas" name="cas déclarés (pas de bulletin)" fill="#f59e0b" radius={[3, 3, 0, 0]} />
+                          <Bar dataKey="cas" name={t("rBars")} fill="#f59e0b" radius={[3, 3, 0, 0]} />
                         </ComposedChart>
                       </ResponsiveContainer>
                     </div>
@@ -711,7 +990,7 @@ export default function App() {
                           <XAxis dataKey="lab" tick={{ fontSize: 10, fill: "#94a3b8" }} />
                           <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
                           <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
-                          <Bar dataKey="cas" name="cas déclarés par an" fill="#fb923c" radius={[3, 3, 0, 0]} />
+                          <Bar dataKey="cas" name={t("rBarsY")} fill="#fb923c" radius={[3, 3, 0, 0]} />
                         </ComposedChart>
                       </ResponsiveContainer>
                     </div>
@@ -726,7 +1005,7 @@ export default function App() {
                           <XAxis dataKey="lab" tick={{ fontSize: 10, fill: "#94a3b8" }} />
                           <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
                           <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
-                          <Bar dataKey="cas" name="vague 2022 (clade IIb), cas déclarés/mois" fill="#a78bfa" radius={[3, 3, 0, 0]} />
+                          <Bar dataKey="cas" name={t("mBars22")} fill="#a78bfa" radius={[3, 3, 0, 0]} />
                         </ComposedChart>
                       </ResponsiveContainer>
                     </div>
@@ -738,7 +1017,7 @@ export default function App() {
                             <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={0} angle={-30} textAnchor="end" height={40} />
                             <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
                             <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
-                            <Bar dataKey="cas" name="2025 (confirmés/mois)" fill="#c4b5fd" radius={[3, 3, 0, 0]} />
+                            <Bar dataKey="cas" name={t("mBars25")} fill="#c4b5fd" radius={[3, 3, 0, 0]} />
                           </ComposedChart>
                         </ResponsiveContainer>
                       </div>
@@ -749,7 +1028,7 @@ export default function App() {
                             <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={0} angle={-30} textAnchor="end" height={40} />
                             <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
                             <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
-                            <Bar dataKey="cas" name="2026 (clade Ib), signalés/pas" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
+                            <Bar dataKey="cas" name={t("mBars26")} fill="#8b5cf6" radius={[3, 3, 0, 0]} />
                           </ComposedChart>
                         </ResponsiveContainer>
                       </div>
@@ -759,7 +1038,7 @@ export default function App() {
               </div>
             ) : (
             <>
-            <ParamCard title="Paramètres">
+            <ParamCard title={t("params")}>
               <div className="flex flex-wrap gap-1.5">
                 {COUNTRY_LIST.map((c) => (
                   <button key={c} onClick={() => setSelCountries((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]))} className={"px-2.5 py-1 rounded-full text-xs border transition-colors " + (selCountries.includes(c) ? "border-slate-400 bg-slate-700 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
@@ -769,25 +1048,29 @@ export default function App() {
               </div>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3 items-center">
                 <div className="flex gap-1">
-                  <Button size="sm" variant={metric === "cases" ? "default" : "outline"} onClick={() => setMetric("cases")}>Cas</Button>
-                  <Button size="sm" variant={metric === "deaths" ? "default" : "outline"} onClick={() => setMetric("deaths")}>Décès</Button>
+                  <Button size="sm" variant={metric === "cases" ? "default" : "outline"} onClick={() => setMetric("cases")}>{t("cases")}</Button>
+                  <Button size="sm" variant={metric === "deaths" ? "default" : "outline"} onClick={() => setMetric("deaths")}>{t("deaths")}</Button>
                 </div>
-                <div className="flex items-center gap-2"><Switch checked={logScale} onCheckedChange={setLogScale} id="sw-log" /><Label htmlFor="sw-log" className="text-xs">Échelle log</Label></div>
-                <div className="flex items-center gap-2"><Switch checked={perCap} onCheckedChange={setPerCap} id="sw-pc" /><Label htmlFor="sw-pc" className="text-xs">Par habitant</Label></div>
-                <div className="flex items-center gap-2"><Switch checked={sync} onCheckedChange={setSync} id="sw-sync" /><Label htmlFor="sw-sync" className="text-xs">Synchroniser (jour 0)</Label></div>
-                {sync ? <div className="flex items-center gap-2"><Label className="text-xs">Seuil</Label><Input type="number" value={syncThresh} onChange={(e) => setSyncThresh(Math.max(1, Number(e.target.value) || 1))} className="h-8 w-24 text-xs" /></div> : null}
+                <div className="flex items-center gap-2"><Switch checked={logScale} onCheckedChange={setLogScale} id="sw-log" /><Label htmlFor="sw-log" className="text-xs">{t("logScale")}</Label></div>
+                <div className="flex items-center gap-2"><Switch checked={perCap} onCheckedChange={setPerCap} id="sw-pc" /><Label htmlFor="sw-pc" className="text-xs">{t("perCap")}</Label></div>
+                <div className="flex items-center gap-2"><Switch checked={sync} onCheckedChange={setSync} id="sw-sync" /><Label htmlFor="sw-sync" className="text-xs">{t("syncL")}</Label></div>
+                {sync ? <div className="flex items-center gap-2"><Label className="text-xs">{t("thresh")}</Label><Input type="number" value={syncThresh} onChange={(e) => setSyncThresh(Math.max(1, Number(e.target.value) || 1))} className="h-8 w-24 text-xs" /></div> : null}
               </div>
-              <div className="text-[11px] text-slate-500">
-                Incidences hebdomadaires (différences des cumuls JHU, négatifs forcés à 0). Populations : Banque mondiale 2021, arrondies. La synchronisation aligne chaque pays sur le premier jour où le seuil est atteint (l'idée « sync curves » de l'app de 2020).
-              </div>
+              <div className="text-[11px] text-slate-500">{t("jhuNote")}</div>
             </ParamCard>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-[11px] text-slate-500 mr-1">{t("zoomLbl")}</span>
+              {ZOOMS.map((z, i) => (
+                <button key={i} onClick={() => setZoom(i)} className={"px-2 py-0.5 rounded text-[11px] border " + (zoom === i ? "border-slate-300 bg-slate-700 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500")}>{z[lang]}</button>
+              ))}
+            </div>
             <div className="h-[420px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
               <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={survData} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                <ComposedChart data={survCovid} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
                   <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
-                  <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (sync ? "J" + x : WEEK_LABELS[x] || "")} label={sync ? { value: sync ? "jours depuis le seuil" : "", position: "insideBottom", offset: -2, fontSize: 10, fill: "#94a3b8" } : undefined} />
+                  <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (sync ? t("stepJs") + x : WEEK_LABELS[x] || "")} label={sync ? { value: t("daysSince"), position: "insideBottom", offset: -2, fontSize: 10, fill: "#94a3b8" } : undefined} />
                   <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} scale={logScale ? "log" : "linear"} domain={logScale ? ["auto", "auto"] : [0, "auto"]} allowDataOverflow={false} tickFormatter={(v) => nf0.format(v)} />
-                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => (perCap ? nf2.format(v) : nf0.format(v))} labelFormatter={(x) => (sync ? "Jour " + x : WEEK_LABELS[x] || "")} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => (perCap ? nf2.format(v) : nf0.format(v))} labelFormatter={(x) => (sync ? t("day") + x : WEEK_LABELS[x] || "")} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {selCountries.map((c) => (
                     <Line key={c} type="monotone" dataKey={c} name={COUNTRY_FR[c] || c} stroke={COLORS[c]} dot={false} strokeWidth={1.8} />
@@ -801,76 +1084,82 @@ export default function App() {
 
           {/* ==================== R0 / RT ==================== */}
           <TabsContent value="rt" className="space-y-3">
-            <ParamCard title="Série analysée et paramètres du Rt">
+            <ParamCard title={t("rtTitle")}>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {disease === "covid" ? (
                 <div>
-                  <Label className="text-xs">Pays</Label>
+                  <Label className="text-xs">{t("country")}</Label>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {COUNTRY_LIST.map((c) => (
                       <button key={c} onClick={() => setRtCountry(c)} className={"px-2 py-0.5 rounded text-xs border " + (rtCountry === c ? "border-slate-400 bg-slate-700" : "border-slate-700 text-slate-400")}>{COUNTRY_FR[c] || c}</button>
                     ))}
                   </div>
-                  <div className="mt-1"><Badge className="bg-slate-800 border-slate-700 text-slate-300">{isDaily ? "quotidien" : "hebdomadaire"}</Badge></div>
+                  <div className="mt-1"><Badge className="bg-slate-800 border-slate-700 text-slate-300">{isDaily ? t("daily") : t("weekly")}</Badge></div>
                 </div>
                 ) : (
                 <div className="md:col-span-2 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <Badge className="bg-amber-950 text-amber-300 border-amber-800">SI gelé (B2)</Badge>
-                    <Badge className="bg-slate-800 border-slate-700 text-slate-300">{DIS[disease].label} — série {disease === "grippe" ? "hebdomadaire" : "mensuelle (quasi)"}</Badge>
+                    <Badge className="bg-amber-950 text-amber-300 border-amber-800">{t("siFrozen")}</Badge>
+                    <Badge className="bg-slate-800 border-slate-700 text-slate-300">{DIS[disease].label[lang] + " - " + (disease === "grippe" ? t("weekly") : t("monthly"))}</Badge>
                   </div>
-                  <Row label="Intervalle sériel gelé" value={DIS[disease].siTxt} />
-                  <div className="text-[11px] text-slate-500">{DIS[disease].siSrc}</div>
-                  <div className="text-[11px] text-slate-500">{DIS[disease].src}. Le SI est converti dans l'unité de la série ({DIS[disease].stepDays === 7 ? "semaine" : "mois"}) pour l'estimation.</div>
+                  <Row label={t("siFrozenRow")} value={DIS[disease].siTxt[lang]} />
+                  <div className="text-[11px] text-slate-500">{DIS[disease].siSrc[lang]}</div>
+                  <div className="text-[11px] text-slate-500">{DIS[disease].src[lang] + t("siConv")}</div>
                 </div>
                 )}
                 {disease === "covid" ? (
                 <div>
-                  <Label className="text-xs">Indicateur</Label>
+                  <Label className="text-xs">{t("indicator")}</Label>
                   <div className="flex gap-1 mt-1">
-                    <Button size="sm" variant={rtMetric === "cases" ? "default" : "outline"} onClick={() => setRtMetric("cases")}>Nouveaux cas</Button>
-                    <Button size="sm" variant={rtMetric === "deaths" ? "default" : "outline"} onClick={() => setRtMetric("deaths")}>Nouveaux décès</Button>
+                    <Button size="sm" variant={rtMetric === "cases" ? "default" : "outline"} onClick={() => setRtMetric("cases")}>{t("newCases")}</Button>
+                    <Button size="sm" variant={rtMetric === "deaths" ? "default" : "outline"} onClick={() => setRtMetric("deaths")}>{t("newDeaths")}</Button>
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">Rt sur décès = transmission d'il y a ~2-3 semaines (délai infection-décès, non corrigé).</div>
+                  <div className="text-[11px] text-slate-500 mt-1">{t("deathsNote")}</div>
                 </div>
                 ) : null}
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2"><Switch checked={invTime} onCheckedChange={setInvTime} id="sw-inv" /><Label htmlFor="sw-inv" className="text-xs">Temps inversé (l'affichage signature de ton app 2021)</Label></div>
-                  <Button size="sm" variant="outline" onClick={sendRtToSeir}>Envoyer ce Rt vers le SEIR comme R0</Button>
+                  <div className="flex items-center gap-2"><Switch checked={invTime} onCheckedChange={setInvTime} id="sw-inv" /><Label htmlFor="sw-inv" className="text-xs">{t("invTime")}</Label></div>
+                  <Button size="sm" variant="outline" onClick={sendRtToSeir}>{t("sendSeir")}</Button>
                 </div>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {disease === "covid" ? (
                 <>
                 <div>
-                  <Label className="text-xs">SI minimal (j) : {siMin}</Label>
+                  <Label className="text-xs">{t("siMinL") + " : " + siMin}</Label>
                   <Slider value={[siMin]} onValueChange={(v) => { setSiMin(v[0]); if (siMax < v[0]) setSiMax(v[0]); }} min={1} max={12} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">SI maximal (j) : {siMax}</Label>
+                  <Label className="text-xs">{t("siMaxL") + " : " + siMax}</Label>
                   <Slider value={[siMax]} onValueChange={(v) => { setSiMax(v[0]); if (siMin > v[0]) setSiMin(v[0]); }} min={1} max={14} step={1} />
                 </div>
                 </>
                 ) : (
                 <div className="md:col-span-2 p-2 rounded border border-amber-900/60 bg-amber-950/20 text-[11px] text-amber-200/90 leading-snug">
-                  SI gelé (B2) : {DIS[disease].siTxt} — non modifiable, discipline du pré-enregistrement. Écart-type gelé : {DIS[disease].sdD} j. {DIS[disease].siSrc}
+                  {t("frozenPanel") + DIS[disease].sdD + " " + t("stepJs") + ". " + DIS[disease].siSrc[lang]}
                 </div>
                 )}
                 <div>
-                  <Label className="text-xs">Fenêtre (pas de la série) : {rtWindow}</Label>
+                  <Label className="text-xs">{t("winL") + " : " + rtWindow}</Label>
                   <Slider value={[rtWindow]} onValueChange={(v) => setRtWindow(v[0])} min={isDaily ? 3 : (disease === "covid" ? 1 : 2)} max={isDaily ? 21 : (disease === "covid" ? 6 : 4)} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Incidence min. sur la fenêtre ({isDaily ? "jour" : disease === "covid" ? "semaine" : "mois"})</Label>
+                  <Label className="text-xs">{t("seuilL")}</Label>
                   <Input type="number" value={rtSeuil} onChange={(e) => setRtSeuil(Math.max(0, Number(e.target.value) || 0))} className="h-8 text-xs" />
                 </div>
               </div>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[11px] text-slate-500 mr-1">{t("zoomLbl")}</span>
+                {ZOOMS.map((z, i) => (
+                  <button key={i} onClick={() => setZoom(i)} className={"px-2 py-0.5 rounded text-[11px] border " + (zoom === i ? "border-slate-300 bg-slate-700 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500")}>{z[lang]}</button>
+                ))}
+              </div>
             </ParamCard>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              <StatBox label="Rt le plus récent" value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={lastIdx === null ? "sous le seuil" : "médiane, IC 95 % : " + nf2.format(rt.lo[lastIdx]) + " - " + nf2.format(rt.hi[lastIdx])} />
-              <StatBox label="Fenêtre" value={rtWindow + " " + stepName} sub="glissante, pas de 1" />
-              <StatBox label="Intervalle sériel" value={disease === "covid" ? "[" + siMin + " ; " + siMax + "] j" : DIS[disease].siTxt} sub={disease === "covid" ? "moyenne tirée dedans, écart-type ~1,5" : "gelé B2"} />
-              <StatBox label="Dernière fenêtre" value={lastIdx === null ? "-" : series.labels[rt.windows[lastIdx].e]} sub={series.unit} />
+              <StatBox label={t("rtLast")} value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={lastIdx === null ? t("belowThresh") : t("rtLastSubA") + nf2.format(rt.lo[lastIdx]) + " - " + nf2.format(rt.hi[lastIdx])} />
+              <StatBox label={t("winL")} value={rtWindow + " " + stepName} sub={t("winGliss")} />
+              <StatBox label={t("siL")} value={disease === "covid" ? "[" + siMin + " ; " + siMax + "] " + t("stepJs") : DIS[disease].siTxt[lang]} sub={disease === "covid" ? t("siSubCovid") : t("frozenB2")} />
+              <StatBox label={t("lastWin")} value={lastIdx === null ? "-" : series.labels[rt.windows[lastIdx].e]} sub={series.unit} />
             </div>
             <div className="h-[380px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
               <ResponsiveContainer width="100%" height="100%">
@@ -878,12 +1167,12 @@ export default function App() {
                   <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
                   <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (rtChart[x] ? rtChart[x].lab : "")} />
                   <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf1.format(v)} />
-                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (rtChart[x] ? rtChart[x].lab : "")} formatter={(v, n) => (n === "Rt médiane" ? nf2.format(v) : (Array.isArray(v) ? "[" + nf2.format(v[0]) + " ; " + nf2.format(v[1]) + "]" : String(v)))} />
+                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (rtChart[x] ? rtChart[x].lab : "")} formatter={(v) => (Array.isArray(v) ? "[" + nf2.format(v[0]) + " ; " + nf2.format(v[1]) + "]" : nf2.format(v))} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <ReferenceLine y={1} stroke="#f59e0b" strokeDasharray="6 3" />
-                  <Area dataKey="b95" name="IC 95 %" stroke="none" fill="#64748b" fillOpacity={0.18} />
-                  <Area dataKey="b50" name="IC 50 %" stroke="none" fill="#64748b" fillOpacity={0.3} />
-                  <Line type="monotone" dataKey="med" name="Rt médiane" stroke="#e11d48" strokeWidth={2} dot={false} />
+                  <Area dataKey="b95" name={t("ci95")} stroke="none" fill="#64748b" fillOpacity={0.18} />
+                  <Area dataKey="b50" name={t("ci50")} stroke="none" fill="#64748b" fillOpacity={0.3} />
+                  <Line type="monotone" dataKey="med" name={t("rtMed")} stroke="#e11d48" strokeWidth={2} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -891,30 +1180,36 @@ export default function App() {
 
           {/* ==================== PROJECTIONS ==================== */}
           <TabsContent value="proj" className="space-y-3">
-            <ParamCard title="Projection à court terme (équations de renouvellement)">
-              <div className="text-xs text-slate-400">Série : {disease === "covid" ? COUNTRY_FR[rtCountry] || rtCountry : DIS[disease].label}, {disease === "covid" ? (rtMetric === "cases" ? "nouveaux cas" : "nouveaux décès") : DIS[disease].srcShort || DIS[disease].src} ({series.step === 1 ? "quotidien" : disease === "covid" || disease === "grippe" ? "hebdomadaire" : "mensuel (quasi)"}). Le R est tiré de la posteriori Rt de la dernière fenêtre valide ci-dessus.</div>
+            <ParamCard title={t("projTitle")}>
+              <div className="text-xs text-slate-400">{t("projSeries") + (disease === "covid" ? (COUNTRY_FR[rtCountry] || rtCountry) + " (" + (rtMetric === "cases" ? t("newCases") : t("newDeaths")) + ", " + (isDaily ? t("daily") : t("weekly")) + ")" : DIS[disease].label[lang] + " (" + stepName + ")") + t("projFromRt")}</div>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
-                  <Label className="text-xs">Horizon : {horizon} {stepName}</Label>
+                  <Label className="text-xs">{t("horizonL") + " : " + horizon + " " + stepName}</Label>
                   <Slider value={[horizon]} onValueChange={(v) => setHorizon(v[0])} min={isDaily ? 7 : 2} max={isDaily ? 60 : (disease === "mpox" || disease === "rougeole" ? 12 : 16)} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Scénario sur R : ×{scen}</Label>
+                  <Label className="text-xs">{t("scenL") + " : x" + scen}</Label>
                   <Slider value={[scen * 100]} onValueChange={(v) => setScen(v[0] / 100)} min={50} max={150} step={5} />
                 </div>
                 <div>
-                  <Label className="text-xs">Dispersion (surdispersion, plus grand = plus régulier) : {disp}</Label>
+                  <Label className="text-xs">{t("dispL") + " : " + disp}</Label>
                   <Slider value={[disp]} onValueChange={(v) => setDisp(v[0])} min={5} max={200} step={5} />
                 </div>
               </div>
-              <div className="text-[11px] text-slate-500">400 trajectoires, binomial négatif via mélange Gamma-Poisson. Hypothèses : R constant sur l'horizon (×scénario), comportements et délais de notification inchangés.</div>
+              <div className="text-[11px] text-slate-500">{t("projNote")}</div>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[11px] text-slate-500 mr-1">{t("zoomLbl")}</span>
+                {ZOOMS.map((z, i) => (
+                  <button key={i} onClick={() => setZoom(i)} className={"px-2 py-0.5 rounded text-[11px] border " + (zoom === i ? "border-slate-300 bg-slate-700 text-white" : "border-slate-700 text-slate-400 hover:border-slate-500")}>{z[lang]}</button>
+                ))}
+              </div>
             </ParamCard>
             {projRead ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                <StatBox label={"Total projeté sur " + horizon + " " + stepShort} value={nf0.format(projRead.sum)} sub="trajectoire médiane" />
-                <StatBox label="IC 95 % du total" value={nf0.format(projRead.sumLo) + " - " + nf0.format(projRead.sumHi)} sub="somme des bandes" />
-                <StatBox label={"Pic médian (" + stepShort + ")"} value={nf0.format(projRead.peak)} />
-                <StatBox label="Ancrage Rt" value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={"×" + scen + " appliqué"} />
+                <StatBox label={t("totProj") + horizon + " " + stepShort} value={nf0.format(projRead.sum)} sub={t("medTraj")} />
+                <StatBox label={t("icTot")} value={nf0.format(projRead.sumLo) + " - " + nf0.format(projRead.sumHi)} sub={t("sumBands")} />
+                <StatBox label={t("peakMed") + " (" + stepShort + ")"} value={nf0.format(projRead.peak)} />
+                <StatBox label={t("anchor")} value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={"x" + scen + t("applied")} />
               </div>
             ) : null}
             <div className="h-[380px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
@@ -923,13 +1218,13 @@ export default function App() {
                   <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
                   <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (projChart[x] ? projChart[x].lab : "")} />
                   <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
-                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (projChart[x] ? projChart[x].lab : "")} formatter={(v, n) => (Array.isArray(v) ? "[" + nf0.format(v[0]) + " ; " + nf0.format(v[1]) + "]" : nf0.format(v))} />
+                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (projChart[x] ? projChart[x].lab : "")} formatter={(v) => (Array.isArray(v) ? "[" + nf0.format(v[0]) + " ; " + nf0.format(v[1]) + "]" : nf0.format(v))} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Area dataKey="b95" name="bande 95 %" stroke="none" fill="#0d9488" fillOpacity={0.15} />
-                  <Area dataKey="b80" name="bande 80 %" stroke="none" fill="#0d9488" fillOpacity={0.2} />
-                  <Area dataKey="b50" name="bande 50 %" stroke="none" fill="#0d9488" fillOpacity={0.3} />
-                  <Line type="monotone" dataKey="obs" name="observé" stroke="#94a3b8" strokeWidth={1.6} dot={false} />
-                  <Line type="monotone" dataKey="med" name="projection médiane" stroke="#e11d48" strokeWidth={2} dot={false} />
+                  <Area dataKey="b95" name={t("band95")} stroke="none" fill="#0d9488" fillOpacity={0.15} />
+                  <Area dataKey="b80" name={t("band80")} stroke="none" fill="#0d9488" fillOpacity={0.2} />
+                  <Area dataKey="b50" name={t("band50")} stroke="none" fill="#0d9488" fillOpacity={0.3} />
+                  <Line type="monotone" dataKey="obs" name={t("observed")} stroke="#94a3b8" strokeWidth={1.6} dot={false} />
+                  <Line type="monotone" dataKey="med" name={t("projMed")} stroke="#e11d48" strokeWidth={2} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -937,51 +1232,51 @@ export default function App() {
 
           {/* ==================== SEIR ==================== */}
           <TabsContent value="seir" className="space-y-3">
-            <ParamCard title="Modèle compartimental SEIR (déterministe, RK4)">
+            <ParamCard title={t("seirTitle")}>
               <div className="flex flex-wrap items-center gap-1 mb-2">
-                <span className="text-[11px] text-slate-500 mr-1">Presets :</span>
-                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: 2.5, latent: 3, infectious: 5 })}>Covid (R0 2,5 ; lat 3 j ; inf 5 j)</Button>
-                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.grippe.r0, latent: 2, infectious: 3 })}>Grippe (R0 1,5 ; lat 2 ; inf 3) — {DIS.grippe.r0Txt}</Button>
-                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.rougeole.r0, latent: 10, infectious: 7 })}>Rougeole (R0 12 ; lat 10 ; inf 7) — {DIS.rougeole.r0Txt}</Button>
-                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.mpox.r0, latent: 8, infectious: 21 })}>Mpox (R0 1,3 ; lat 8 ; inf 21) — {DIS.mpox.r0Txt}</Button>
+                <span className="text-[11px] text-slate-500 mr-1">{t("presets")}</span>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: 2.5, latent: 3, infectious: 5 })}>{"Covid (R0 " + nf1.format(2.5) + " ; lat 3 " + t("stepJs") + " ; inf 5 " + t("stepJs") + ")"}</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.grippe.r0, latent: 2, infectious: 3 })}>{DIS.grippe.label[lang] + " (R0 " + nf1.format(1.5) + " ; lat 2 ; inf 3) - " + DIS.grippe.r0Txt[lang]}</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.rougeole.r0, latent: 10, infectious: 7 })}>{DIS.rougeole.label[lang] + " (R0 12 ; lat 10 ; inf 7) - " + DIS.rougeole.r0Txt[lang]}</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.mpox.r0, latent: 8, infectious: 21 })}>{DIS.mpox.label[lang] + " (R0 " + nf1.format(1.3) + " ; lat 8 ; inf 21) - " + DIS.mpox.r0Txt[lang]}</Button>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <Label className="text-xs">R0 : {nf2.format(seir.R0)}</Label>
+                  <Label className="text-xs">{t("r0L") + " : " + nf2.format(seir.R0)}</Label>
                   <Slider value={[seir.R0 * 100]} onValueChange={(v) => setSeir((s) => ({ ...s, R0: v[0] / 100 }))} min={30} max={2000} step={5} />
                 </div>
                 <div>
-                  <Label className="text-xs">Durée de latence (j) : {seir.latent}</Label>
+                  <Label className="text-xs">{t("latentL") + " : " + seir.latent}</Label>
                   <Slider value={[seir.latent]} onValueChange={(v) => setSeir((s) => ({ ...s, latent: v[0] }))} min={0} max={14} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Durée infectieuse (j) : {seir.infectious}</Label>
+                  <Label className="text-xs">{t("infL") + " : " + seir.infectious}</Label>
                   <Slider value={[seir.infectious]} onValueChange={(v) => setSeir((s) => ({ ...s, infectious: v[0] }))} min={1} max={21} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Horizon (j) : {seir.horizon}</Label>
+                  <Label className="text-xs">{t("horizonJ") + " : " + seir.horizon}</Label>
                   <Slider value={[seir.horizon]} onValueChange={(v) => setSeir((s) => ({ ...s, horizon: v[0] }))} min={30} max={365} step={10} />
                 </div>
                 <div>
-                  <Label className="text-xs">Population</Label>
+                  <Label className="text-xs">{t("popL")}</Label>
                   <Input type="number" value={seir.pop} onChange={(e) => setSeir((s) => ({ ...s, pop: Math.max(100, Number(e.target.value) || 100) }))} className="h-8 text-xs" />
                 </div>
                 <div>
-                  <Label className="text-xs">Immunité initiale : {Math.round(seir.immune0 * 100)} %</Label>
+                  <Label className="text-xs">{t("imm0") + " : " + Math.round(seir.immune0 * 100) + " %"}</Label>
                   <Slider value={[seir.immune0 * 100]} onValueChange={(v) => setSeir((s) => ({ ...s, immune0: v[0] / 100 }))} min={0} max={95} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Cas initiaux</Label>
+                  <Label className="text-xs">{t("cases0L")}</Label>
                   <Input type="number" value={seir.cases0} onChange={(e) => setSeir((s) => ({ ...s, cases0: Math.max(1, Number(e.target.value) || 1) }))} className="h-8 text-xs" />
                 </div>
               </div>
-              <div className="text-[11px] text-slate-500">Latence 0 = modèle SIR. β = R0/durée infectieuse, sans natalité ni mortalité, mélange homogène (une des limites principales : le pic est surestimé par rapport à une population structurée).</div>
+              <div className="text-[11px] text-slate-500">{t("seirNote")}</div>
             </ParamCard>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              <StatBox label="Seuil d'immunité collective" value={seir.R0 <= 1 ? "-" : nf1.format((1 - 1 / seir.R0) * 100) + " %"} sub="1 - 1/R0" />
-              <StatBox label="Pic d'infectieux" value={nf0.format(seirPeak.m)} sub={"jour " + seirPeak.d} />
-              <StatBox label="Immunités en fin de course" value={nf1.format((seirPeak.finalR / seir.pop) * 100) + " %"} sub="sur l'horizon simulé" />
-              <StatBox label="R effectif initial" value={nf2.format(seir.R0 * (1 - seir.immune0) * (1 - seir.cases0 / seir.pop))} sub="R0 × fraction susceptible" />
+              <StatBox label={t("herdL")} value={seir.R0 <= 1 ? "-" : nf1.format((1 - 1 / seir.R0) * 100) + " %"} sub="1 - 1/R0" />
+              <StatBox label={t("peakI")} value={nf0.format(seirPeak.m)} sub={t("day") + seirPeak.d} />
+              <StatBox label={t("immEnd")} value={nf1.format((seirPeak.finalR / seir.pop) * 100) + " %"} sub={t("overHorizon")} />
+              <StatBox label={t("reff")} value={nf2.format(seir.R0 * (1 - seir.immune0) * (1 - seir.cases0 / seir.pop))} sub={t("reffSub")} />
             </div>
             <div className="h-[380px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
               <ResponsiveContainer width="100%" height="100%">
@@ -989,180 +1284,189 @@ export default function App() {
                   <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
                   <XAxis dataKey="d" tick={{ fontSize: 10, fill: "#94a3b8" }} />
                   <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
-                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => "Jour " + d} formatter={(v) => nf0.format(v)} />
+                  <Tooltip contentStyle={tooltipStyle} labelFormatter={(d) => t("day") + d} formatter={(v) => nf0.format(v)} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="S" name="S (susceptibles)" stroke="#38bdf8" strokeWidth={1.4} dot={false} />
-                  <Line type="monotone" dataKey="E" name="E (latents)" stroke="#a78bfa" strokeWidth={1.4} dot={false} />
-                  <Line type="monotone" dataKey="I" name="I (infectieux)" stroke="#e11d48" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="R" name="R (retirés)" stroke="#65a30d" strokeWidth={1.4} dot={false} />
+                  <Line type="monotone" dataKey="S" name={t("seirS")} stroke="#38bdf8" strokeWidth={1.4} dot={false} />
+                  <Line type="monotone" dataKey="E" name={t("seirE")} stroke="#a78bfa" strokeWidth={1.4} dot={false} />
+                  <Line type="monotone" dataKey="I" name={t("seirI")} stroke="#e11d48" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="R" name={t("seirR")} stroke="#65a30d" strokeWidth={1.4} dot={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           </TabsContent>
-
-          {/* ==================== ÉPIZOOTIES ==================== */}
-          <TabsContent value="epizo" className="space-y-3">
-            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-              {EPIZO.map((d) => (
-                <Card key={d.name} className="bg-slate-900/80 border-slate-700">
-                  <CardContent className="pt-4 px-4 pb-3 space-y-1">
-                    <div className="font-semibold text-sm text-slate-100">{d.name}</div>
-                    <Row label="Espèces" value={d.species} />
-                    <Row label="R0 (littérature)" value={d.r0} />
-                    <Row label="Intervalle sériel" value={d.si} />
-                    <div className="text-[11px] text-slate-400 pt-1">{d.note}</div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-            <ParamCard title="Analyseur de série libre (foyers WAHIS, cas en élevage, consultations cliniques...)">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-xs">Colle ta série (valeurs séparées par des espaces, virgules, retours à la ligne ; un point par jour ou par semaine)</Label>
-                  <textarea value={customText} onChange={(e) => setCustomText(e.target.value)} rows={6} className="w-full rounded-md border border-slate-700 bg-slate-900 text-xs font-mono px-2 py-1.5" placeholder={"ex. foyers hebdomadaires :\n0 0 1 2 5 9 14 22 30 41 55 68 80 91 100 ..."} />
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <Button size="sm" onClick={() => setCustomReq(customText)}>Analyser la série</Button>
-                    <input type="file" accept=".csv,.txt,.tsv" className="text-[11px] text-slate-400 file:mr-2 file:rounded file:border-0 file:bg-slate-800 file:px-2 file:py-1 file:text-[11px] file:text-slate-300" onChange={(e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const vals = String(rd.result).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/[,;\t ]+/).filter(Boolean).pop()).filter((x) => x !== undefined && !isNaN(Number(x))).join(" "); setCustomText(vals); }; rd.readAsText(f); }} />
-                    <span className="text-[10px] text-slate-500">Import CSV/TXT (WAHIS : exporter les nouveaux foyers par semaine, la dernière colonne de chaque ligne est prise)</span>
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label className="text-xs">SI moyen (pas de la série) : {customParams.siMean}</Label>
-                    <Slider value={[customParams.siMean]} onValueChange={(v) => setCustomParams((p) => ({ ...p, siMean: v[0] }))} min={1} max={10} step={0.5} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Écart-type SI : {customParams.siSd}</Label>
-                    <Slider value={[customParams.siSd]} onValueChange={(v) => setCustomParams((p) => ({ ...p, siSd: v[0] }))} min={0.5} max={5} step={0.5} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Fenêtre : {customParams.win}</Label>
-                    <Slider value={[customParams.win]} onValueChange={(v) => setCustomParams((p) => ({ ...p, win: v[0] }))} min={3} max={14} step={1} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Seuil moyen : {customParams.seuil}</Label>
-                    <Slider value={[customParams.seuil]} onValueChange={(v) => setCustomParams((p) => ({ ...p, seuil: v[0] }))} min={0} max={50} step={1} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Horizon de projection : {customParams.horizon}</Label>
-                    <Slider value={[customParams.horizon]} onValueChange={(v) => setCustomParams((p) => ({ ...p, horizon: v[0] }))} min={7} max={42} step={1} />
-                  </div>
-                  <div>
-                    <Label className="text-xs">Dispersion : {customParams.disp}</Label>
-                    <Slider value={[customParams.disp]} onValueChange={(v) => setCustomParams((p) => ({ ...p, disp: v[0] }))} min={5} max={100} step={5} />
-                  </div>
-                </div>
-              </div>
-              <div className="text-[11px] text-slate-500">Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici ou importe le CSV directement (connecteur automatique prévu en v0.3).</div>
-            </ParamCard>
-            {customRes && customRes.error ? <div className="text-sm text-amber-300">{customRes.error}</div> : null}
-            {customRes && !customRes.error ? (
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                  <StatBox label="Dernier Rt (médiane)" value={customRes.li === null ? "-" : nf2.format(customRes.est.med[customRes.li])} />
-                  <StatBox label="IC 95 %" value={customRes.li === null ? "-" : nf2.format(customRes.est.lo[customRes.li]) + " - " + nf2.format(customRes.est.hi[customRes.li])} />
-                  <StatBox label="Points analysés" value={String(customRes.nums.length)} />
-                  <StatBox label="Projection totale (médiane)" value={customRes.pr ? nf0.format(customRes.pr.reduce((s, p) => s + p.med, 0)) : "-"} />
-                </div>
-                <div className="h-[340px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={(() => {
-                      const rows = customRes.nums.map((v, i) => ({ x: i, lab: "t" + i, obs: v }));
-                      if (customRes.pr) {
-                        const n = customRes.nums.length;
-                        customRes.pr.forEach((p, h) => {
-                          rows[n + h] = { x: n + h, lab: "+" + (h + 1), med: p.med, b50: [p.lo50, p.hi50], b95: [p.lo95, p.hi95] };
-                        });
-                      }
-                      const e = customRes.est;
-                      for (let wi = 0; wi < e.windows.length; wi++) {
-                        if (e.med[wi] === null) continue;
-                        const x = e.windows[wi].e;
-                        if (rows[x]) rows[x].rt = e.med[wi];
-                      }
-                      return rows;
-                    })()} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
-                      <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
-                      <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (x < 40 ? "t" + x : "+" + (x - (customRes.nums.length - 1)))} />
-                      <YAxis yAxisId="l" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
-                      <YAxis yAxisId="r" orientation="right" domain={[0, "auto"]} tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf1.format(v)} />
-                      <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => (Array.isArray(v) ? "[...]" : (n && n.startsWith("Rt") ? nf2.format(v) : nf0.format(v)))} />
-                      <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <Area yAxisId="l" dataKey="b95" name="projection IC 95 %" stroke="none" fill="#0d9488" fillOpacity={0.15} />
-                      <Line yAxisId="l" type="monotone" dataKey="obs" name="série observée" stroke="#94a3b8" strokeWidth={1.6} dot={false} />
-                      <Line yAxisId="l" type="monotone" dataKey="med" name="projection médiane" stroke="#e11d48" strokeWidth={2} dot={false} connectNulls={false} />
-                      <Line yAxisId="r" type="monotone" dataKey="rt" name="Rt (échelle droite)" stroke="#f59e0b" strokeWidth={1.6} dot={false} connectNulls />
-                      <ReferenceLine yAxisId="r" y={1} stroke="#f59e0b" strokeDasharray="6 3" />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            ) : null}
-          </TabsContent>
-
-          {/* ==================== HISTORIQUE ==================== */}
-          <TabsContent value="histo" className="space-y-3">
-            <div className="text-xs text-slate-400">Chaque fiche donne des paramètres indicatifs de la littérature. « Charger dans le SEIR » paramètre le modèle avec ces valeurs : c'est une simulation paramétrique, jamais une reconstitution de données historiques. Statut B2 : valeurs à figer avant toute analyse.</div>
-            <div className="grid md:grid-cols-2 gap-3">
-              {HISTO.map((h) => (
-                <Card key={h.name} className="bg-slate-900/80 border-slate-700">
-                  <CardContent className="pt-4 px-4 pb-3 space-y-2">
-                    <div className="font-semibold text-sm">{h.name}</div>
-                    <div className="text-xs text-slate-300 leading-relaxed">{h.info}</div>
-                    {h.preset ? (
-                      <Button size="sm" variant="outline" onClick={() => loadSeir(h.preset)}>Charger dans le SEIR</Button>
-                    ) : (
-                      <Badge className="bg-slate-800 text-slate-400 border-slate-700">SEIR inadapté</Badge>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </TabsContent>
-
-          {/* ==================== MÉTHODES ==================== */}
-          <TabsContent value="meth" className="space-y-3">
-            <Card className="bg-slate-900/80 border-slate-700">
-              <CardContent className="pt-4 px-4 pb-4 space-y-3 text-sm text-slate-300 leading-relaxed">
-                <div>
-                  <div className="font-semibold text-slate-100">Rt (méthode de Cori et al. 2013, celle du package EpiEstim)</div>
-                  <p className="text-xs mt-1">Modèle de renouvellement, estimation bayésienne par fenêtre glissante de W points : R | I ~ Gamma(a0 + Σ I_t ; 1/(1/b0 + Σ Λ_t)), avec prior Gamma(a0=1, b0=5) (défaut d'EpiEstim), Λ_t = Σ_k w_k I_(t-k) (infectiosité totale). L'intervalle sériel discret w est calibré pour que sa moyenne et son écart-type effectifs correspondent aux paramètres tirés : moyenne ~ Uniforme[SI min ; SI max], écart-type ~ Normale(1,5 ; 0,5) tronquée [0,5 ; 2,5], esprit « uncertain_si », 8 tirages, 80 échantillons par tirage. Quantiles empiriques. Fenêtres dont l'incidence moyenne est sous le seuil : pas d'estimation. Générateur déterministe (graine 20261217).</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Projections à court terme</div>
-                  <p className="text-xs mt-1">Processus de renouvellement stochastique : R tiré dans la posteriori de la dernière fenêtre valide (×scénario), incidence simulée par binomial négatif via mélange Gamma-Poisson (moyenne R·Λ, dispersion φ), 400 trajectoires, bandes 50/80/95 %. Hypothèses fortes : R constant, pas de changement de comportement ni de sous-déclaration variable. Ces projections sont des « que se passerait-il si », jamais des prédictions certaines. Propriété statistique : la médiane composée est légèrement inférieure à la trajectoire issue du R médian (loi des processus de branchement), surtout si R estimé proche de 1 ; la moyenne des trajectoires, elle, est conservée.</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Modèle SEIR</div>
-                  <p className="text-xs mt-1">Déterministe, RK4 avec 4 sous-pas par jour : S' = -βSI/N, E' = βSI/N - σE, I' = σE - γI, R' = γI, avec β = R0/durée infectieuse, σ = 1/latence, γ = 1/durée infectieuse. Latence nulle = SIR. Population fermée, mélange homogène.</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Données</div>
-                  <p className="text-xs mt-1">Séries JHU CSSE (via disease.sh), cumuls convertis en incidences par différence, valeurs négatives forcées à 0 (corrections rétroactives des sources). France : quotidien, 27/10/2021 - 09/03/2023 (499 jours). Allemagne, Espagne, États-Unis, Italie, Pologne, Royaume-Uni, Suède : agrégation en blocs de 7 jours (71-72 semaines). Populations Banque mondiale 2021 arrondies. Moisson du 17/12/2026.</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Données v0.2 et gels B2 (SI/R0 par maladie)</div>
-                  <p className="text-xs mt-1">Grippe : réseau Sentinelles (INSERM, Sorbonne Université), API Sentiweb, consultations ILI hebdomadaires France, 715 semaines (saisons 2013-14 à 2026-50), avec bandes d'incertitude publiées. Rougeole : Santé publique France, signalement obligatoire, cumuls mensuels des bulletins nationaux 2025-2026 (incidences = différences des cumuls) + totaux annuels 2018-2025. Mpox : Santé publique France, bilans 2022 et 2025 + bulletins 2026 (vague clade Ib). Gels B2 (non modifiables dans l'app) : SI grippe 2,2-3,6 j (Lessler 2016, AJE, 10.1093/aje/kwu209 ; Cowling 2009, 10.1097/EDE.0b013e31819d1092) ; SI rougeole 12,4 j IC95 11,5-13,4 et R0 médian 11,5 (méta-analyse 2026, 10.1017/S0950268826101848) ; SI mpox 8,7 j (Charniga, EID 2024, 10.3201/eid3006.231095), R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248). Convention documentée : quand l'écart-type du SI n'est pas publié, sd = 45 % de la moyenne (rougeole 5,6 j, mpox 3,9 j). Le SI en jours est converti dans l'unité de la série (semaine, mois) avant estimation : quand le SI est inférieur au pas mensuel, le Rt devient un détecteur de croissance relative, pas un taux de reproduction classique. Caveats : données de déclaration provisoires révisables ; pas mensuels quasi-réguliers (30,44 j) alignés sur les dates de bulletin, irréguliers en pratique ; série mpox 2022 courte (8 points) = Rt indicatif ; les Rt des séries agrégées par blocs de 7 jours (pays covid hebdo) utilisaient à tort un SI en semaines en v0.1, corrigé en v0.2 (SI converti en jours, pas en jours).</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Validation (esprit M0 du dossier RiscPredicc)</div>
-                  <p className="text-xs mt-1">Self-test sur données synthétiques : 6/6 PASS (moyenne du SI discret exacte à 0,005 ; R récupéré à 2,64 contre un R vrai de 2,72 sur croissance exponentielle ; déclin bien sous 1 ; projection à plat stable ; conservation stricte du SEIR ; pas d'épidémie sous le seuil critique).</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Limites et discipline</div>
-                  <p className="text-xs mt-1">Délais et corrections de notification, sous-déclaration, agrégats hebdomadaires, Rt sur décès décalé de ~2-3 semaines sans correction. Règle B2 : un chiffre = un mode de calcul ; protocole v0.1 non gelé ; jamais d'attribution causale sur la base d'une corrélation ; les valeurs de R0 des fiches (épizooties, historique) sont indicatives et issues de la littérature : à figer avant toute analyse.</p>
-                </div>
-                <div>
-                  <div className="font-semibold text-slate-100">Généalogie</div>
-                  <p className="text-xs mt-1">App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan &amp; M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : même méthode de Cori réimplémentée en JavaScript, extensions projections + SEIR + épizooties + historique ; v0.2 (17/12/2026) : grippe, rougeole, mpox sourcés, SI/R0 gelés B2 par maladie, import CSV dans l'analyseur libre, correction du SI des séries hebdo agrégées.</p>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
         </Tabs>
-        <div className="text-[11px] text-slate-500 pt-1">
-          EpiPredicc v0.2 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display &amp; analysis » (T. Suchan &amp; M. Mace, 2020-2021). v0.2 : grippe (Sentinelles), rougeole et mpox (Santé publique France), SI/R0 gelés B2 par maladie, import CSV (WAHIS).
+        ) : null}
+
+        {view === "epizo" ? (
+        <div className="space-y-4">
+          <ParamCard title={t("iahpTitle")}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <StatBox label={t("iahpCur")} value="9" sub={t("iahpCurSub")} />
+              <StatBox label={t("iahpWorst")} value="1 377" sub={t("iahpWorstSub")} />
+              <StatBox label={t("iahpTot")} value="2 445" sub={t("iahpTotSub")} />
+            </div>
+            <div className="h-[280px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={IAHP_CAMPAGNES.map((r) => ({ lab: r[0], cas: r[1] }))} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                  <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                  <XAxis dataKey="lab" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                  <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                  <Bar dataKey="cas" name={t("iahpBars")} fill="#22d3ee" radius={[3, 3, 0, 0]} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="text-xs text-slate-300 leading-relaxed">{t("iahpStatus")}</div>
+            <div className="text-[11px] text-slate-500 leading-relaxed">{t("iahpSrc")}</div>
+          </ParamCard>
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {EPIZO.map((d) => (
+              <Card key={d.name} className="bg-slate-900/80 border-slate-700">
+                <CardContent className="pt-4 px-4 pb-3 space-y-1">
+                  <div className="font-semibold text-sm text-slate-100">{d.name}</div>
+                  <Row label={t("species")} value={d.species} />
+                  <Row label={t("r0Lit")} value={d.r0} />
+                  <Row label={t("siL2")} value={d.si} />
+                  <div className="text-[11px] text-slate-400 pt-1">{d.note}</div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+          <ParamCard title={t("anTitle")}>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label className="text-xs">{t("anPaste")}</Label>
+                <textarea value={customText} onChange={(e) => setCustomText(e.target.value)} rows={6} className="w-full rounded-md border border-slate-700 bg-slate-900 text-xs font-mono px-2 py-1.5" placeholder={"ex. foyers hebdomadaires : 0 0 1 2 5 9 14 22 30 41 55 68 80 91 100 ..."} />
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button size="sm" onClick={() => setCustomReq(customText)}>{t("anGo")}</Button>
+                  <input type="file" accept=".csv,.txt,.tsv" className="text-[11px] text-slate-400 file:mr-2 file:rounded file:border-0 file:bg-slate-800 file:px-2 file:py-1 file:text-[11px] file:text-slate-300" onChange={(e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const vals = String(rd.result).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/[,;\t ]+/).filter(Boolean).pop()).filter((x) => x !== undefined && !isNaN(Number(x))).join(" "); setCustomText(vals); }; rd.readAsText(f); }} />
+                  <span className="text-[10px] text-slate-500">{t("anCsv")}</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-xs">{t("anSiMean") + " : " + customParams.siMean}</Label>
+                  <Slider value={[customParams.siMean]} onValueChange={(v) => setCustomParams((p) => ({ ...p, siMean: v[0] }))} min={1} max={10} step={0.5} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("anSiSd") + " : " + customParams.siSd}</Label>
+                  <Slider value={[customParams.siSd]} onValueChange={(v) => setCustomParams((p) => ({ ...p, siSd: v[0] }))} min={0.5} max={5} step={0.5} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("anWin") + " : " + customParams.win}</Label>
+                  <Slider value={[customParams.win]} onValueChange={(v) => setCustomParams((p) => ({ ...p, win: v[0] }))} min={3} max={14} step={1} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("anSeuil") + " : " + customParams.seuil}</Label>
+                  <Slider value={[customParams.seuil]} onValueChange={(v) => setCustomParams((p) => ({ ...p, seuil: v[0] }))} min={0} max={50} step={1} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("anHor") + " : " + customParams.horizon}</Label>
+                  <Slider value={[customParams.horizon]} onValueChange={(v) => setCustomParams((p) => ({ ...p, horizon: v[0] }))} min={7} max={42} step={1} />
+                </div>
+                <div>
+                  <Label className="text-xs">{t("anDisp") + " : " + customParams.disp}</Label>
+                  <Slider value={[customParams.disp]} onValueChange={(v) => setCustomParams((p) => ({ ...p, disp: v[0] }))} min={5} max={100} step={5} />
+                </div>
+              </div>
+            </div>
+            <div className="text-[11px] text-slate-500">{t("anNote")}</div>
+          </ParamCard>
+          {customRes && customRes.error ? <div className="text-sm text-amber-300">{customRes.error === "SHORT" ? t("anShort") : customRes.error}</div> : null}
+          {customRes && !customRes.error ? (
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <StatBox label={t("anLastRt")} value={customRes.li === null ? "-" : nf2.format(customRes.est.med[customRes.li])} />
+                <StatBox label={t("ci95")} value={customRes.li === null ? "-" : nf2.format(customRes.est.lo[customRes.li]) + " - " + nf2.format(customRes.est.hi[customRes.li])} />
+                <StatBox label={t("anPoints")} value={String(customRes.nums.length)} />
+                <StatBox label={t("anProjTot")} value={customRes.pr ? nf0.format(customRes.pr.reduce((s, p) => s + p.med, 0)) : "-"} />
+              </div>
+              <div className="h-[340px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={(() => {
+                    const rows = customRes.nums.map((v, i) => ({ x: i, lab: "t" + i, obs: v }));
+                    if (customRes.pr) {
+                      const n = customRes.nums.length;
+                      customRes.pr.forEach((p, h) => {
+                        rows[n + h] = { x: n + h, lab: "+" + (h + 1), med: p.med, b50: [p.lo50, p.hi50], b95: [p.lo95, p.hi95] };
+                      });
+                    }
+                    const e = customRes.est;
+                    for (let wi = 0; wi < e.windows.length; wi++) {
+                      if (e.med[wi] === null) continue;
+                      const x = e.windows[wi].e;
+                      if (rows[x]) rows[x].rt = e.med[wi];
+                    }
+                    return rows;
+                  })()} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                    <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                    <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(x) => (x < 40 ? "t" + x : "+" + (x - (customRes.nums.length - 1)))} />
+                    <YAxis yAxisId="l" tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                    <YAxis yAxisId="r" orientation="right" domain={[0, "auto"]} tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf1.format(v)} />
+                    <Tooltip contentStyle={tooltipStyle} formatter={(v, n) => (Array.isArray(v) ? "[...]" : (n && String(n).indexOf("Rt") === 0 ? nf2.format(v) : nf0.format(v)))} />
+                    <Legend wrapperStyle={{ fontSize: 11 }} />
+                    <Area yAxisId="l" dataKey="b95" name={t("anProjBand")} stroke="none" fill="#0d9488" fillOpacity={0.15} />
+                    <Line yAxisId="l" type="monotone" dataKey="obs" name={t("anObs")} stroke="#94a3b8" strokeWidth={1.6} dot={false} />
+                    <Line yAxisId="l" type="monotone" dataKey="med" name={t("projMed")} stroke="#e11d48" strokeWidth={2} dot={false} connectNulls={false} />
+                    <Line yAxisId="r" type="monotone" dataKey="rt" name={t("anRtRight")} stroke="#f59e0b" strokeWidth={1.6} dot={false} connectNulls />
+                    <ReferenceLine yAxisId="r" y={1} stroke="#f59e0b" strokeDasharray="6 3" />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          ) : null}
         </div>
+        ) : null}
+
+        {view === "histo" ? (
+        <div className="space-y-3">
+          <div className="text-xs text-slate-400">{t("histoIntro")}</div>
+          <div className="grid md:grid-cols-2 gap-3">
+            {HISTO.map((h) => (
+              <Card key={h.name} className="bg-slate-900/80 border-slate-700">
+                <CardContent className="pt-4 px-4 pb-3 space-y-2">
+                  <div className="font-semibold text-sm">{h.name}</div>
+                  <div className="text-xs text-slate-300 leading-relaxed">{h.info}</div>
+                  {h.preset ? (
+                    <Button size="sm" variant="outline" onClick={() => loadSeir(h.preset)}>{t("loadSeirB")}</Button>
+                  ) : (
+                    <Badge className="bg-slate-800 text-slate-400 border-slate-700">{t("seirUnfit")}</Badge>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+        ) : null}
+
+        {view === "meth" ? (
+        <Card className="bg-slate-900/80 border-slate-700">
+          <CardContent className="pt-4 px-4 pb-4 space-y-3 text-sm text-slate-300 leading-relaxed">
+            <div className="font-semibold text-slate-100 text-base">{t("methTitle") + " - " + t("methFor") + DIS[disease].label[lang]}</div>
+            <p className="text-xs">{DIS[disease].meth[lang]}</p>
+            <div className="grid md:grid-cols-2 gap-2">
+              <div className="rounded-md border border-slate-800 p-2 space-y-1">
+                <Row label={t("siL")} value={DIS[disease].siTxt[lang]} />
+                <div className="text-[11px] text-slate-500">{DIS[disease].siSrc[lang]}</div>
+              </div>
+              <div className="rounded-md border border-slate-800 p-2 space-y-1">
+                <Row label={t("r0L")} value={DIS[disease].r0Txt[lang]} />
+                <div className="text-[11px] text-slate-500">{DIS[disease].src[lang]}</div>
+              </div>
+            </div>
+            <p className="text-xs text-amber-200/80">{t("methB2")}</p>
+            <div className="font-semibold text-slate-100">{t("methShared")}</div>
+            {METH_SHARED.map((s, i) => (
+              <div key={i}>
+                <div className="font-semibold text-slate-100">{s.title[lang]}</div>
+                <p className="text-xs mt-1">{s.body[lang]}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+        ) : null}
+
+        <div className="text-[11px] text-slate-500 pt-1">{t("footer")}</div>
       </div>
     </div>
   );
