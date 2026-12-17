@@ -1,6 +1,6 @@
 
 import React, { useMemo, useState } from "react";
-import { ComposedChart, Line, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine, ResponsiveContainer } from "recharts";
+import { ComposedChart, Line, Area, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ReferenceLine, ResponsiveContainer } from "recharts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
@@ -59,6 +59,70 @@ const DATA = {
   population: { France: 67500000, Italy: 59200000, Germany: 83200000, Spain: 47400000, UK: 67300000, USA: 331900000, Sweden: 10400000, Poland: 37900000 }
 };
 
+/* ============================== DONNÉES v0.2 (autres maladies, moisson du 17/12/2026) ============================== */
+/* GRIPPE — Source : réseau Sentinelles (INSERM, Sorbonne Université), https://www.sentiweb.fr
+   API v1 /datasets/rest/incidence, indicator=3 (consultations pour syndrome grippal/ILI), geo=PAY (France).
+   715 semaines ISO 2013-14 → 2026-50 (l'API « span=all » couvre 1984-2026 mais la réponse est tronquée à ~32 Ko
+   par le moissonneur). GRIPPE_LOW/UP = IC 95 %. Fonction grippeDate : lundi de la semaine ISO. */
+const GRIPPE_WEEKS = [201314,201315,201316,201317,201318,201319,201320,201321,201322,201323,201324,201325,201326,201327,201328,201329,201330,201331,201332,201333,201334,201335,201336,201337,201338,201339,201340,201341,201342,201343,201344,201345,201346,201347,201348,201349,201350,201351,201352,201401,201402,201403,201404,201405,201406,201407,201408,201409,201410,201411,201412,201413,201414,201415,201416,201417,201418,201419,201420,201421,201422,201423,201424,201425,201426,201427,201428,201429,201430,201431,201432,201433,201434,201435,201436,201437,201438,201439,201440,201441,201442,201443,201444,201445,201446,201447,201448,201449,201450,201451,201452,201501,201502,201503,201504,201505,201506,201507,201508,201509,201510,201511,201512,201513,201514,201515,201516,201517,201518,201519,201520,201521,201522,201523,201524,201525,201526,201527,201528,201529,201530,201531,201532,201533,201534,201535,201536,201537,201538,201539,201540,201541,201542,201543,201544,201545,201546,201547,201548,201549,201550,201551,201552,201553,201601,201602,201603,201604,201605,201606,201607,201608,201609,201610,201611,201612,201613,201614,201615,201616,201617,201618,201619,201620,201621,201622,201623,201624,201625,201626,201627,201628,201629,201630,201631,201632,201633,201634,201635,201636,201637,201638,201639,201640,201641,201642,201643,201644,201645,201646,201647,201648,201649,201650,201651,201652,201701,201702,201703,201704,201705,201706,201707,201708,201709,201710,201711,201712,201713,201714,201715,201716,201717,201718,201719,201720,201721,201722,201723,201724,201725,201726,201727,201728,201729,201730,201731,201732,201733,201734,201735,201736,201737,201738,201739,201740,201741,201742,201743,201744,201745,201746,201747,201748,201749,201750,201751,201752,201801,201802,201803,201804,201805,201806,201807,201808,201809,201810,201811,201812,201813,201814,201815,201816,201817,201818,201819,201820,201821,201822,201823,201824,201825,201826,201827,201828,201829,201830,201831,201832,201833,201834,201835,201836,201837,201838,201839,201840,201841,201842,201843,201844,201845,201846,201847,201848,201849,201850,201851,201852,201901,201902,201903,201904,201905,201906,201907,201908,201909,201910,201911,201912,201913,201914,201915,201916,201917,201918,201919,201920,201921,201922,201923,201924,201925,201926,201927,201928,201929,201930,201931,201932,201933,201934,201935,201936,201937,201938,201939,201940,201941,201942,201943,201944,201945,201946,201947,201948,201949,201950,201951,201952,202001,202002,202003,202004,202005,202006,202007,202008,202009,202010,202011,202012,202013,202014,202015,202016,202017,202018,202019,202020,202021,202022,202023,202024,202025,202026,202027,202028,202029,202030,202031,202032,202033,202034,202035,202036,202037,202038,202039,202040,202041,202042,202043,202044,202045,202046,202047,202048,202049,202050,202051,202052,202053,202101,202102,202103,202104,202105,202106,202107,202108,202109,202110,202111,202112,202113,202114,202115,202116,202117,202118,202119,202120,202121,202122,202123,202124,202125,202126,202127,202128,202129,202130,202131,202132,202133,202134,202135,202136,202137,202138,202139,202140,202141,202142,202143,202144,202145,202146,202147,202148,202149,202150,202151,202152,202201,202202,202203,202204,202205,202206,202207,202208,202209,202210,202211,202212,202213,202214,202215,202216,202217,202218,202219,202220,202221,202222,202223,202224,202225,202226,202227,202228,202229,202230,202231,202232,202233,202234,202235,202236,202237,202238,202239,202240,202241,202242,202243,202244,202245,202246,202247,202248,202249,202250,202251,202252,202301,202302,202303,202304,202305,202306,202307,202308,202309,202310,202311,202312,202313,202314,202315,202316,202317,202318,202319,202320,202321,202322,202323,202324,202325,202326,202327,202328,202329,202330,202331,202332,202333,202334,202335,202336,202337,202338,202339,202340,202341,202342,202343,202344,202345,202346,202347,202348,202349,202350,202351,202352,202401,202402,202403,202404,202405,202406,202407,202408,202409,202410,202411,202412,202413,202414,202415,202416,202417,202418,202419,202420,202421,202422,202423,202424,202425,202426,202427,202428,202429,202430,202431,202432,202433,202434,202435,202436,202437,202438,202439,202440,202441,202442,202443,202444,202445,202446,202447,202448,202449,202450,202451,202452,202501,202502,202503,202504,202505,202506,202507,202508,202509,202510,202511,202512,202513,202514,202515,202516,202517,202518,202519,202520,202521,202522,202523,202524,202525,202526,202527,202528,202529,202530,202531,202532,202533,202534,202535,202536,202537,202538,202539,202540,202541,202542,202543,202544,202545,202546,202547,202548,202549,202550,202551,202552,202601,202602,202603,202604,202605,202606,202607,202608,202609,202610,202611,202612,202613,202614,202615,202616,202617,202618,202619,202620,202621,202622,202623,202624,202625,202626,202627,202628,202629,202630,202631,202632,202633,202634,202635,202636,202637,202638,202639,202640,202641,202642,202643,202644,202645,202646,202647,202648,202649,202650];
+
+const GRIPPE_INC = [36855,19357,9520,7941,3415,1166,3831,5974,7245,16094,7245,2735,3488,4278,983,1696,2169,2270,4709,4740,1889,1291,4639,5027,9324,5371,9794,12391,14830,15780,10193,10596,13340,22636,17606,18071,24055,29787,30142,35624,46850,64159,85280,120261,160403,208726,188419,147035,86105,44513,23524,21577,19217,10800,7057,2989,4708,3588,5881,4523,6907,5164,2007,4564,3858,4823,4145,5122,4631,4143,3229,2358,2367,2268,5018,7714,10567,8583,16526,22486,21651,16011,15500,16172,14764,18158,28156,33537,42182,45346,63168,70962,104096,153931,292161,457911,533317,517750,409972,238947,143931,99295,70024,49563,30940,19458,12098,6382,3664,6307,4594,5547,4262,2702,2849,2607,2536,2257,2089,2389,2447,2845,1594,1537,760,229,1922,8817,8402,8595,13100,13585,18675,16749,14596,13577,12599,14959,16428,21479,25043,29080,19495,24835,42263,44617,75277,148473,178963,196143,207359,195067,229943,261822,304543,272174,170654,92603,48441,25670,13385,8204,4738,3908,5603,5667,4893,4977,4611,4186,5905,2725,1469,3209,3691,2100,1567,2233,3420,2372,4065,5969,10598,13379,13909,12920,9378,15145,15957,20816,22270,40502,76390,126570,187704,224489,255535,260588,267276,256428,193677,93628,59590,29545,13111,11802,7814,8780,7594,1110,479,1380,2071,2102,3461,2686,971,1305,1664,1566,837,3171,3924,5271,5014,3759,3256,2667,2406,2497,2794,2815,9716,11463,14949,12725,12434,9966,7300,8544,14035,13398,24972,37568,63789,129535,229448,299114,235493,198079,178329,175483,157839,138810,141138,131870,108545,93512,65159,52040,32680,22666,16311,4818,2573,3541,1025,2694,2537,3202,1207,3223,4580,3758,3266,1654,1951,1951,2048,1839,1962,1368,1506,3215,4915,7349,7174,7409,8048,7787,6550,6586,11065,11278,15949,19501,19738,27781,39259,37903,50295,75548,147063,241090,355785,394286,307338,172604,88354,49742,31553,22184,16513,12675,5932,3842,3166,1385,3221,2891,2585,2181,2004,876,1544,1798,2466,1195,2096,1944,2337,1592,1593,1672,1010,2295,3172,4897,7091,8505,7122,7747,9487,7822,10138,16030,18669,22367,25662,34223,29786,28135,36850,53614,78413,122331,187957,206669,183610,143753,110696,105145,112943,105276,110261,74213,34593,21122,15685,12223,8590,7745,3318,1743,1408,1166,1395,1322,2029,4330,5730,4833,3144,2073,1900,3098,3960,5364,14028,23252,18607,18194,24197,30581,36794,38970,36865,22523,15021,13672,11427,12421,12111,11028,14614,19301,16315,19811,22822,19086,19658,18894,16398,13211,16895,20134,25903,22165,17316,15512,12448,8211,6411,6658,7469,5572,4723,3842,3166,3659,4073,5534,5925,8493,8567,10665,8699,6737,8603,8055,7817,9530,11419,15052,17994,18960,22672,19326,15187,15536,23814,30075,34805,34014,33994,35349,47704,54128,52140,67412,66266,60757,42557,31636,28034,43750,80177,113273,159809,187355,159637,106385,54405,35950,27569,17178,17355,11804,14230,17159,19294,22840,29421,36015,23387,20801,15006,13257,12222,7586,7498,9283,14120,21395,28781,39902,41927,48583,47462,44769,34713,45306,67735,96416,121691,163384,234143,248319,155371,121773,78260,69570,74901,95469,97368,89851,76391,62062,76368,74638,72750,64859,48060,37455,27875,27007,19929,16901,16162,16460,18303,14300,11308,10090,9023,8999,9179,11122,13205,15286,14641,19144,26663,31695,38247,49085,63218,72003,68894,58357,56842,44982,49952,72003,83894,110948,124204,147552,147971,148755,115446,120769,129436,163457,213196,216237,190062,138078,104566,71121,60107,50268,40639,35090,31813,30229,28882,27042,22409,15375,20057,21963,33772,35875,41110,47204,44219,47364,54342,39560,36393,26035,23187,20623,26717,27454,33657,56460,91786,91660,84965,79435,67785,46572,36039,47347,56399,76286,87381,108487,136694,201697,201726,231549,257247,252772,350043,334395,273519,208952,136020,84531,60334,59469,52543,39673,37579,35721,28564,22150,18115,16264,20265,23760,18755,24391,23154,23323,21945,21453,23285,18673,19166,18470,19900,16766,21429,22717,25581,46373,61435,72930,79169,86860,75239,55400,44837,47645,40657,58860,82609,133049,177308,227262,188897,189561,179098,164566,164364,150982,134736,92394,59378,38998,28583,30093,31555,35432,29932,21286,21922,14808,11906,10240,13818,14005,11269,15536,14005,12022,11341,11019,9217,7601,8880,7046,7870,7188,12726,18039,25537,37015,51618,59570,63431,62204,57043,56521,54053,53596,59937,82683,100013,117075,177317];
+
+const GRIPPE_LOW = [27737,13311,4758,2950,757,0,1245,2401,2923,8918,2997,0,839,1327,0,0,0,0,549,348,0,0,1425,1752,4198,1704,5140,7265,9545,9497,5622,6057,8367,16343,12195,13058,18214,23215,22721,27451,38202,54089,74414,107176,145280,191283,171950,131889,73497,35939,17260,15435,13490,6762,3381,625,1654,1277,2432,1039,1856,1853,249,1276,1235,1997,1200,1258,902,349,447,0,250,355,1949,3780,6496,5054,11583,16295,15828,10653,10464,11449,10174,13186,21896,27281,35049,38002,52705,60505,93358,141290,275491,436964,510627,494301,388670,222902,131682,88838,61079,41986,24617,14192,7913,3523,1544,3256,2040,2875,1989,857,1000,680,774,393,105,332,353,475,66,208,0,0,440,4089,4929,5671,9349,9830,13613,11745,10025,9192,8237,10856,12273,16686,19812,23014,14319,19106,35556,37821,66630,136591,166296,182672,193223,180874,214533,245799,286453,254338,156387,81261,39824,19632,8822,4394,2308,1679,2475,3015,2416,2404,1560,1636,2343,357,0,644,0,93,0,0,1350,473,1538,3073,6814,8969,9709,9044,5830,10357,11448,16125,17612,33949,67374,115081,172655,207799,239743,245070,251345,240618,179255,82560,49764,23136,9099,7964,4329,4834,3808,0,0,222,428,515,1490,793,0,92,203,248,0,1166,1432,2576,1989,1299,1158,879,766,879,850,917,6364,7438,10534,8690,8718,6503,4402,5318,8091,9948,19923,31541,56120,118787,214366,279359,220941,185663,166640,163835,146646,128164,130177,120950,98645,83989,56506,44590,25536,18092,12168,2724,1003,1416,0,967,763,1330,136,1351,2220,1493,1145,52,252,202,242,183,5,116,239,1349,2386,4399,4235,4717,5098,5129,3988,3875,7791,7957,12105,15275,15481,22638,32977,31375,43525,67632,135890,227261,339295,376782,291220,160024,79564,43268,26556,17786,12530,9167,3669,1973,1348,278,1509,1202,1102,602,748,17,389,402,848,125,420,415,695,71,68,279,2,728,1367,2891,4462,5784,4720,5243,6448,5010,7160,12567,14759,18055,21414,29156,25042,23220,31608,47654,71330,113492,177445,195481,172812,133984,102066,96812,104468,96720,101606,66885,29369,17112,12264,9182,6087,5375,1749,620,434,333,373,344,797,2406,3374,2546,1228,369,348,1118,2027,3404,10699,18902,14641,14366,19849,25622,31144,33265,31522,18413,11641,10387,8505,9354,9016,7506,10694,15463,12933,16030,18658,15419,15802,15116,12827,10035,13527,16351,21582,18137,13724,12062,9252,5657,4249,4440,5128,3533,2869,2184,1659,2076,2066,3022,3110,5378,5241,6766,5303,3925,5639,5388,5342,6793,8602,11668,14318,15099,18238,15025,11671,12190,19612,25306,29778,28982,28706,29486,40795,47329,45949,60291,59163,53958,36599,26432,23245,37938,72368,104095,148839,175153,147889,96079,46976,30255,22584,13462,13600,8686,10924,13450,15406,18538,24314,29709,17970,15829,10738,8905,7749,4442,4731,6485,10487,17076,23733,34168,36115,42388,40773,36884,28880,38909,60075,87230,111744,151691,219402,232128,142004,111024,70090,61893,66916,86268,87636,80397,68065,54778,68243,66420,64499,56800,40671,30993,22767,21779,15402,12577,11963,12188,13822,10661,7639,6739,5934,5763,5703,7113,8647,10705,10285,13161,21057,26013,32237,42079,55227,63452,60069,51032,49277,38170,42813,63178,75134,100694,113479,136422,136787,136546,103738,109452,119453,152276,200547,203595,177955,127050,94520,62920,52623,43331,34582,29607,26529,24648,23305,21410,17653,11274,15780,17556,28274,30610,34671,40300,36956,40234,45781,32592,28593,20267,17532,15349,21003,22069,27906,49319,82903,82937,76555,71386,60009,39928,30122,40843,49006,67626,78687,99037,126369,187843,185870,214627,242991,238917,332885,318416,258159,195988,124824,74994,53048,52154,45627,33686,31232,29592,22550,17291,13975,12394,15814,18671,14333,19307,18577,18546,17422,17129,18131,13815,14283,12625,14303,12022,16177,17480,20702,39689,54131,64872,71180,77648,66515,47640,38385,40423,34407,51442,73827,122068,165277,213214,173943,174025,166260,152843,152918,139724,123217,82032,51437,32459,23633,24854,26214,29247,24335,16456,17127,10600,8174,6610,9441,10391,7864,11350,10335,8825,8008,7871,6138,4679,5665,4169,4582,3962,8755,13597,19707,31541,44922,52724,56318,55044,49964,47703,46793,47321,53192,75009,91608,108182,165090];
+
+const GRIPPE_UP = [45973,25403,14282,12932,6073,2680,6417,9547,11567,23270,11493,5826,6137,7229,2168,3558,4630,5811,8869,9132,4912,3112,7853,8302,14450,9038,14448,17517,20115,22063,14764,15135,18313,28929,23017,23084,29896,36359,37563,43797,55498,74229,96146,133346,175526,226169,204888,162181,98713,53087,29788,27719,24944,14838,10733,5353,7762,5899,9330,8007,11958,8475,3765,7852,6481,7649,7090,8986,8360,7937,6011,4875,4484,4181,8087,11648,14638,12112,21469,28677,27474,21369,20536,20895,19354,23130,34416,39793,49315,52690,73631,81419,114834,166572,308831,478858,556007,541199,431274,254992,156180,109752,78969,57140,37263,24724,16283,9241,5784,9358,7148,8219,6535,4547,4698,4534,4298,4121,4073,4446,4541,5215,3122,2866,1618,644,3404,13545,11875,11519,16851,17340,23737,21753,19167,17962,16961,19062,20583,26272,30274,35146,24671,30564,48970,51413,83924,160355,191630,209614,221495,209260,245353,277845,322633,290010,184921,103945,57058,31708,17948,12014,7168,6137,8731,8319,7370,7550,7662,6736,9467,5093,3073,5774,9120,4107,3938,4643,5490,4271,6592,8865,14382,17789,18109,16796,12926,19933,20466,25507,26928,47055,85406,138059,202753,241179,271327,276106,283207,272238,208099,104696,69416,35954,17123,15640,11299,12726,11380,2549,1242,2538,3714,3689,5432,4579,2046,2518,3125,2884,1721,5176,6416,7966,8039,6219,5354,4455,4046,4115,4738,4713,13068,15488,19364,16760,16150,13429,10198,11770,19979,16848,30021,43595,71458,140283,244530,318869,250045,210495,190018,187131,169032,149456,152099,142790,118445,103035,73812,59490,39824,27240,20454,6912,4143,5666,2098,4421,4311,5074,2278,5095,6940,6023,5387,3256,3650,3700,3854,3495,3919,2620,2773,5081,7444,10299,10113,10101,10998,10445,9112,9297,14339,14599,19793,23727,23995,32924,45541,44431,57065,83464,158236,254919,372275,411790,323456,185184,97144,56216,36550,26582,20496,16183,8195,5711,4984,2492,4933,4580,4068,3760,3260,1735,2699,3194,4084,2265,3772,3473,3979,3113,3118,3065,2018,3862,4977,6903,9720,11226,9524,10251,12526,10634,13116,19493,22579,26679,29910,39290,34530,33050,42092,59574,85496,131170,198469,217857,194408,153522,119326,113478,121418,113832,118916,81541,39817,25132,19106,15264,11093,10115,4887,2866,2382,1999,2417,2300,3261,6254,8086,7120,5060,3777,3452,5078,5893,7324,17357,27602,22573,22022,28545,35540,42444,44675,42208,26633,18401,16957,14349,15488,15206,14550,18534,23139,19697,23592,26986,22753,23514,22672,19969,16387,20263,23917,30224,26193,20908,18962,15644,10765,8573,8876,9810,7611,6577,5500,4673,5242,6080,8046,8740,11608,11893,14564,12095,9549,11567,10722,10292,12267,14236,18436,21670,22821,27106,23627,18703,18882,28016,34844,39832,39046,39282,41212,54613,60927,58331,74533,73369,67556,48515,36840,32823,49562,87986,122451,170779,199557,171385,116691,61834,41645,32554,20894,21110,14922,17536,20868,23182,27142,34528,42321,28804,25773,19274,17609,16695,10730,10265,12081,17753,25714,33829,45636,47739,54778,54151,52654,40546,51703,75395,105602,131638,175077,248884,264510,168738,132522,86430,77247,82886,104670,107100,99305,84717,69346,84493,82856,81001,72918,55449,43917,32983,32235,24456,21225,20361,20732,22784,17939,14977,13441,12112,12235,12655,15131,17763,19867,18997,25127,32269,37377,44257,56091,71209,80554,77719,65682,64407,51794,57091,80828,92654,121202,134929,158682,159155,160964,127154,132086,139419,174638,225845,228879,202169,149106,114612,79322,67591,57205,46696,40573,37097,35810,34459,32674,27165,19476,24334,26370,39270,41140,47549,54108,51482,54494,62903,46528,44193,31803,28842,25897,32431,32839,39408,63601,100669,100383,93375,87484,75561,53216,41956,53851,63792,84946,96075,117937,147019,215551,217582,248471,271503,266627,367201,350374,288879,221916,147216,94068,67620,66784,59459,45660,43926,41850,34578,27009,22255,20134,24716,28849,23177,29475,27731,28100,26468,25777,28439,23531,24049,24315,25497,21510,26681,27954,30460,53057,68739,80988,87158,96072,83963,63160,51289,54867,46907,66278,91391,144030,189339,241310,203851,205097,191936,176289,175810,162240,146255,102756,67319,45537,33533,35332,36896,41617,35529,26116,26717,19016,15638,13870,18195,17619,14674,19722,17675,15219,14674,14167,12296,10523,12095,9923,11158,10414,16697,22481,31367,42489,58314,66416,70544,69364,64122,65339,61313,59871,66682,90357,108418,125968,189544];
+
+function grippeDate(week) {
+  const y = Math.floor(week / 100);
+  const w = week % 100;
+  const jan4 = new Date(Date.UTC(y, 0, 4));
+  const day = jan4.getUTCDay() || 7;
+  const lundi1 = new Date(jan4); lundi1.setUTCDate(jan4.getUTCDate() - day + 1);
+  const d = new Date(lundi1); d.setUTCDate(lundi1.getUTCDate() + (w - 1) * 7);
+  return d.toISOString().slice(0, 10);
+}
+
+/* ROUGEOLE — Source : Santé publique France, signalement obligatoire (bulletins nationaux « Rougeole en France »
+   et bilans annuels, https://www.santepubliquefrance.fr/rougeole/donnees, consultés le 17/12/2026).
+   ROUGEOLE_CUMULS : [fin d'intervalle ISO, cumul de cas déclarés au bulletin, libellé] — cas survenus ET déclarés
+   entre le 01/01 et la date du bulletin (provisoires, révisés ensuite). Les pas sont quasi mensuels.
+   ROUGEOLE_ANNUEL : cas déclarés par an (bilan annuel 2025 du 18/05/2026 et page Données SpF). */
+const ROUGEOLE_CUMULS = [
+  ["2025-03-14", 180, "janv→14 mars 25"], ["2025-04-13", 427, "15 mars→13 avril 25"], ["2025-05-31", 658, "14 avril→31 mai 25"],
+  ["2025-06-30", 743, "juin 25"], ["2025-07-31", 802, "juillet 25"], ["2025-08-31", 828, "août 25"],
+  ["2025-09-30", 838, "sept. 25"], ["2025-10-31", 858, "oct. 25"], ["2025-11-30", 868, "nov. 25"], ["2025-12-31", 873, "déc. 25"],
+  ["2026-01-31", 12, "janv. 26"], ["2026-02-28", 28, "févr. 26"], ["2026-03-31", 44, "mars 26"], ["2026-04-30", 77, "avril 26"],
+  ["2026-05-31", 102, "mai 26"], ["2026-06-30", 109, "juin 26"], ["2026-07-31", 112, "juil. 26"], ["2026-08-31", 113, "août 26"],
+  ["2026-09-30", 114, "sept. 26"], ["2026-10-31", 116, "oct. 26"], ["2026-11-30", 119, "nov. 26"]
+];
+const ROUGEOLE_ANNUEL = [
+  { annee: 2018, cas: 2919 }, { annee: 2019, cas: 2636 }, { annee: 2020, cas: 240 }, { annee: 2021, cas: 16 },
+  { annee: 2022, cas: 15 }, { annee: 2023, cas: 117 }, { annee: 2024, cas: 483 }, { annee: 2025, cas: 873 }
+];
+
+/* MPOX / VARIOLE B — Source : Santé publique France, signalement obligatoire (bilans et bulletins nationaux,
+   https://www.santepubliquefrance.fr/variole-b-mpox/donnees, consultés le 17/12/2026).
+   MPOX_2022 : cas déclarés par mois de déclaration (vague clade IIb, total 4 975 dont 4 120 confirmés) —
+   « Synthèse sur l'épidémie à virus monkeypox, année 2022 » (SpF, 20/06/2024), Tableau 1.
+   MPOX_2025 : cas confirmés par mois de signalement (184 ; +4 non confirmés = 188 signalés) — bilan 2025 (29/05/2026), Fig. 1.
+   MPOX_2026_CUMULS : cumuls signalés par bulletin (vague clade Ib) ; pas de bulletin janv./févr. ni « 30 avril » 2026. */
+const MPOX_2022 = [
+  ["2022-05-01", 32, "mai 22"], ["2022-06-01", 868, "juin 22"], ["2022-07-01", 2263, "juil. 22"], ["2022-08-01", 1317, "août 22"],
+  ["2022-09-01", 399, "sept. 22"], ["2022-10-01", 75, "oct. 22"], ["2022-11-01", 13, "nov. 22"], ["2022-12-01", 8, "déc. 22"]
+];
+const MPOX_2025 = [
+  ["2025-01-01", 11, "janv. 25"], ["2025-02-01", 15, "févr. 25"], ["2025-03-01", 31, "mars 25"], ["2025-04-01", 17, "avril 25"],
+  ["2025-05-01", 28, "mai 25"], ["2025-06-01", 25, "juin 25"], ["2025-07-01", 9, "juil. 25"], ["2025-08-01", 11, "août 25"],
+  ["2025-09-01", 10, "sept. 25"], ["2025-10-01", 15, "oct. 25"], ["2025-11-01", 5, "nov. 25"], ["2025-12-01", 7, "déc. 25"]
+];
+const MPOX_2026_CUMULS = [
+  ["2026-03-31", 67, "janv→31 mars 26"], ["2026-05-31", 201, "avril→31 mai 26"], ["2026-06-30", 267, "juin 26"],
+  ["2026-07-31", 320, "juil. 26"], ["2026-08-31", 359, "août 26"], ["2026-09-30", 427, "sept. 26"], ["2026-10-31", 465, "oct. 26"]
+];
+const MPOX_ANNUEL = [
+  { annee: 2022, cas: 4975 }, { annee: 2023, cas: 222 }, { annee: 2024, cas: 52 },
+  { annee: 2025, cas: 188 }, { annee: 2026, cas: 427 }
+];
 /* ============================== MATH (validée : self-test M0 6/6 PASS, graine 20261217) ============================== */
 function mulberry32(seed) {
   return function () {
@@ -145,7 +209,7 @@ function lambdaSeries(I, w) {
 }
 /* Méthode de Cori et al. 2013 (celle d'EpiEstim) : R|I ~ Gamma(a0 + Σ I_t, 1/(1/b0 + Σ Λ_t)), prior a0=1, b0=5 */
 function estimateRt(I, opts) {
-  const { siMin, siMax, window, step, minMean, nDraws = 8, nPer = 80, seed = 20261217, a0 = 1, b0 = 5 } = opts;
+  const { siMin, siMax, window, step, minMean, nDraws = 8, nPer = 80, seed = 20261217, a0 = 1, b0 = 5, sdMean = 1.5, sdSd = 0.5, sdMin = 0.5, sdMax = 2.5 } = opts;
   const rng = mulberry32(seed);
   const n = I.length;
   const windows = [];
@@ -161,8 +225,8 @@ function estimateRt(I, opts) {
   const Ls = [];
   for (let d = 0; d < nDraws; d++) {
     const m = siMin + (siMax - siMin) * rng();
-    let sd = 1.5 + 0.5 * randNormal(rng);
-    sd = Math.min(2.5, Math.max(0.5, sd));
+    let sd = sdMean + sdSd * randNormal(rng);
+    sd = Math.min(sdMax, Math.max(sdMin, sd));
     siDraws.push(m);
     Ls.push(lambdaSeries(I, discretizedSI(m, sd)));
   }
@@ -281,6 +345,73 @@ function getSeries(country, metric) {
 }
 const COLORS = { France: "#e11d48", Italy: "#2563eb", Germany: "#d97706", Spain: "#c2410c", UK: "#7c3aed", USA: "#0d9488", Sweden: "#65a30d", Poland: "#db2777" };
 
+/* ============================== MALADIES v0.2 ==============================
+   Configuration par maladie. stepDays : durée d'un pas de la série en jours (conversion SI jours → SI en pas).
+   SI gelés (discipline B2 du dossier RiscPredicc : valeur figée + source publiée) :
+   - grippe : 2,2-3,6 j (Lessler et al., AJE 2016, DOI 10.1093/aje/kwu209 : H3N2 2,2 j, H1N1pdm09 2,8 j ;
+     Cowling et al., Epidemiology 2009, DOI 10.1097/EDE.0b013e31819d1092 : 3,6 j en ménage), sd ~1,6 j (Cowling).
+   - rougeole : 12,4 j (IC95 11,5-13,4), méta-analyse 2026 de 612 études, DOI 10.1017/S0950268826101848 ;
+     sd supposé 5,6 j (45 % de la moyenne, convention documentée), R0 médian poolé 11,5.
+   - mpox : 8,7 j (2022), Charniga et al., EID 2024, DOI 10.3201/eid3006.231095 ; cohérent avec 8,5 j
+     (EID 2023, DOI 10.3201/eid2904.221622) ; sd supposé 3,9 j (45 %) ; R ≈ 1,33 début 2022 (J Med Virol 2023, DOI 10.1002/jmv.28248). */
+const DIS = {
+  grippe: {
+    label: "Grippe (ILI)", color: "#38bdf8", stepDays: 7, stepName: "semaine", stepNameShort: "sem.",
+    siMinD: 2.2, siMaxD: 3.6, sdD: 1.6, winDef: 4, seuilDef: 3000, horizonDef: 8, r0: 1.5,
+    siTxt: "SI 2,2-3,6 j", siSrc: "Lessler 2016 (AJE, 10.1093/aje/kwu209) ; Cowling 2009 (Epidemiology, 10.1097/EDE.0b013e31819d1092)",
+    r0Txt: "R0 ≈ 1,5-1,8 (pandémie 2009 ajustée, 10.1111/j.1750-2659.2009.00106.x)",
+    src: "Réseau Sentinelles (INSERM, Sorbonne Université) — consultations ILI hebdo, France, 2013-2026"
+  },
+  rougeole: {
+    label: "Rougeole", color: "#f59e0b", stepDays: 30.44, stepName: "mois", stepNameShort: "m",
+    siMinD: 12.4, siMaxD: 12.4, sdD: 5.6, winDef: 2, seuilDef: 15, horizonDef: 4, r0: 12,
+    siTxt: "SI 12,4 j", siSrc: "méta-analyse 2026 (10.1017/S0950268826101848) : SI poolé 12,4 j (IC95 11,5-13,4)",
+    r0Txt: "R0 médian poolé 11,5 (méta-analyse 2026) ; fourchette classique 12-18",
+    src: "Santé publique France — signalement obligatoire, bulletins nationaux 2025-2026"
+  },
+  mpox: {
+    label: "Mpox (variole B)", color: "#a78bfa", stepDays: 30.44, stepName: "mois", stepNameShort: "m",
+    siMinD: 8.7, siMaxD: 8.7, sdD: 3.9, winDef: 2, seuilDef: 30, horizonDef: 4, r0: 1.3,
+    siTxt: "SI 8,7 j", siSrc: "Charniga et al., EID 2024 (10.3201/eid3006.231095)",
+    r0Txt: "R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248)",
+    src: "Santé publique France — signalement obligatoire, bilans 2022/2025 et bulletins 2026"
+  }
+};
+/* Séries par maladie (interface identique à getSeries) */
+function disSeries(dis) {
+  if (dis === "grippe") {
+    return {
+      values: GRIPPE_INC,
+      labels: GRIPPE_WEEKS.map((w) => fmtDate(grippeDate(w))),
+      iso: GRIPPE_WEEKS.map(grippeDate),
+      step: 7, unit: "cas/semaine", low: GRIPPE_LOW, up: GRIPPE_UP, dis: "grippe"
+    };
+  }
+  if (dis === "rougeole") {
+    const pas = [];
+    for (let i = 1; i < ROUGEOLE_CUMULS.length; i++) {
+      const d = ROUGEOLE_CUMULS[i][1] - ROUGEOLE_CUMULS[i - 1][1];
+      pas.push(d < 0 ? ROUGEOLE_CUMULS[i][1] : d); /* reset annuel du cumul : prendre le cumul du nouveau bulletin */
+    }
+    return {
+      values: pas,
+      labels: ROUGEOLE_CUMULS.slice(1).map((r) => r[2]),
+      iso: ROUGEOLE_CUMULS.slice(1).map((r) => r[0]),
+      step: 30.44, unit: "cas/mois (quasi)", dis: "rougeole"
+    };
+  }
+  if (dis === "mpox") {
+    return {
+      values: MPOX_2022.map((r) => r[1]),
+      labels: MPOX_2022.map((r) => r[2]),
+      iso: MPOX_2022.map((r) => r[0]),
+      step: 30.44, unit: "cas/mois", dis: "mpox"
+    };
+  }
+  return null;
+}
+
+
 function StatBox({ label, value, sub }) {
   return (
     <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2">
@@ -310,6 +441,8 @@ const tabBtn = "data-[state=active]:bg-slate-700 data-[state=active]:text-white 
 /* ============================== APPLICATION ============================== */
 export default function App() {
   const [tab, setTab] = useState("surveillance");
+  const [disease, setDisease] = useState("covid");
+  const [grippeAll, setGrippeAll] = useState(false);
   const [selCountries, setSelCountries] = useState(["France", "Italy", "Germany", "Spain"]);
   const [metric, setMetric] = useState("cases");
   const [logScale, setLogScale] = useState(false);
@@ -331,14 +464,29 @@ export default function App() {
   const [customReq, setCustomReq] = useState(null);
   const [customParams, setCustomParams] = useState({ siMean: 4, siSd: 1.5, win: 7, seuil: 5, horizon: 21, disp: 20 });
 
-  const series = useMemo(() => getSeries(rtCountry, rtMetric), [rtCountry, rtMetric]);
+  const series = useMemo(() => (disease === "covid" ? getSeries(rtCountry, rtMetric) : disSeries(disease)), [disease, rtCountry, rtMetric]);
   const isDaily = series.step === 1;
-  const rt = useMemo(() => estimateRt(series.values, { siMin, siMax, window: rtWindow, step: 1, minMean: rtSeuil }), [series, siMin, siMax, rtWindow, rtSeuil]);
+  const stepDays = series.step === 1 ? 1 : (disease === "covid" ? 7 : DIS[disease].stepDays);
+  const stepName = series.step === 1 ? "jours" : (disease === "covid" ? "semaines" : "mois");
+  const stepShort = series.step === 1 ? "j" : (disease === "covid" ? "sem." : "m");
+  const sdDaysM = disease === "covid" ? 1.5 : DIS[disease].sdD;
+  const sdDaysS = disease === "covid" ? 0.5 : 0;
+  const setDis = (d) => {
+    setDisease(d);
+    if (d === "covid") { setSiMin(4); setSiMax(8); setRtWindow(7); setRtSeuil(10); setHorizon(28); }
+    else { const c = DIS[d]; setSiMin(c.siMinD); setSiMax(c.siMaxD); setRtWindow(c.winDef); setRtSeuil(c.seuilDef); setHorizon(c.horizonDef); }
+  };
+  const rt = useMemo(() => estimateRt(series.values, {
+    siMin: siMin / stepDays, siMax: siMax / stepDays,
+    sdMean: sdDaysM / stepDays, sdSd: sdDaysS / stepDays,
+    sdMin: Math.min(0.5, sdDaysM) / stepDays, sdMax: Math.max(2.5, sdDaysM) / stepDays,
+    window: rtWindow, step: 1, minMean: rtSeuil
+  }), [series, siMin, siMax, rtWindow, rtSeuil, stepDays, sdDaysM, sdDaysS]);
   const lastIdx = useMemo(() => { let x = null; for (let i = rt.med.length - 1; i >= 0; i--) if (rt.med[i] !== null) { x = i; break; } return x; }, [rt]);
   const proj = useMemo(() => {
     if (lastIdx === null || !rt.allSamples[lastIdx]) return null;
-    return project(series.values, rt.allSamples[lastIdx], (siMin + siMax) / 2, 1.5, horizon, scen, disp);
-  }, [series, rt, lastIdx, siMin, siMax, horizon, scen, disp]);
+    return project(series.values, rt.allSamples[lastIdx], ((siMin + siMax) / 2) / stepDays, sdDaysM / stepDays, horizon, scen, disp);
+  }, [series, rt, lastIdx, siMin, siMax, horizon, scen, disp, stepDays, sdDaysM]);
   const seirRes = useMemo(() => seirRun(seir), [seir]);
   const customRes = useMemo(() => {
     if (!customReq) return null;
@@ -388,6 +536,29 @@ export default function App() {
     }
     return rows.filter(Boolean);
   }, [selCountries, metric, perCap, sync, syncThresh]);
+
+  const survDis = useMemo(() => {
+    if (disease === "grippe") {
+      const from = grippeAll ? 0 : Math.max(0, GRIPPE_INC.length - 312);
+      const rows = [];
+      for (let i = from; i < GRIPPE_INC.length; i++) {
+        rows.push({ x: i - from, lab: fmtDate(grippeDate(GRIPPE_WEEKS[i])), inc: GRIPPE_INC[i], lo: GRIPPE_LOW[i], up: GRIPPE_UP[i], band: [GRIPPE_LOW[i], GRIPPE_UP[i]] });
+      }
+      const cur = GRIPPE_INC.slice(-40);
+      return { kind: "grippe", rows, last: GRIPPE_INC[GRIPPE_INC.length - 1], seasonMax: Math.max(...cur), seasonSem: GRIPPE_WEEKS[GRIPPE_INC.indexOf(Math.max(...cur))], total: GRIPPE_INC.reduce((s, v) => s + v, 0), n: GRIPPE_INC.length };
+    }
+    if (disease === "rougeole") {
+      const rows = [];
+      for (let i = 1; i < ROUGEOLE_CUMULS.length; i++) rows.push({ lab: ROUGEOLE_CUMULS[i][2], cas: ROUGEOLE_CUMULS[i][1] - ROUGEOLE_CUMULS[i - 1][1] });
+      return { kind: "rougeole", rows, annuel: ROUGEOLE_ANNUEL.map((a) => ({ lab: String(a.annee), cas: a.cas })) };
+    }
+    if (disease === "mpox") {
+      const v2026 = [];
+      for (let i = 1; i < MPOX_2026_CUMULS.length; i++) v2026.push({ lab: MPOX_2026_CUMULS[i][2], cas: MPOX_2026_CUMULS[i][1] - MPOX_2026_CUMULS[i - 1][1] });
+      return { kind: "mpox", v2022: MPOX_2022.map((r) => ({ lab: r[2], cas: r[1] })), v2025: MPOX_2025.map((r) => ({ lab: r[2], cas: r[1] })), v2026, annuel: MPOX_ANNUEL.map((a) => ({ lab: String(a.annee), cas: a.cas })) };
+    }
+    return null;
+  }, [disease, grippeAll]);
 
   const projChart = useMemo(() => {
     if (!proj) return [];
@@ -445,13 +616,24 @@ export default function App() {
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.1</span></h1>
-            <p className="text-sm text-slate-400">Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Héritage : app R/Shiny « T. Suchan &amp; M. Mace » (2020-2021).</p>
+            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.2</span></h1>
+            <p className="text-sm text-slate-400">Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Covid-19, grippe, rougeole, mpox. Héritage : app R/Shiny « T. Suchan &amp; M. Mace » (2020-2021).</p>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Données JHU/CSSE embarquées (oct 2021 - mars 2023)</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Covid : JHU/CSSE 2021-23</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Grippe : Sentinelles 2013-26</Badge>
+            <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Rougeole &amp; mpox : SpF 2022-26</Badge>
             <Badge variant="secondary" className="bg-slate-800 text-slate-300 border-slate-700">Self-test M0 : 6/6 PASS</Badge>
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs uppercase tracking-wide text-slate-500">Maladie :</span>
+          {[["covid", "Covid-19"], ["grippe", "Grippe (ILI)"], ["rougeole", "Rougeole"], ["mpox", "Mpox"]].map(([d, lab]) => (
+            <button key={d} onClick={() => setDis(d)} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (disease === d ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
+              {lab}
+            </button>
+          ))}
+          {disease !== "covid" ? <span className="text-[11px] text-amber-300/90">SI et R0 par défaut gelés (B2) pour cette maladie : voir onglet Méthodes.</span> : null}
         </div>
         <div className="text-[12px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-md px-3 py-2">
           Prototype exploratoire. Chaque chiffre est affiché avec son mode de calcul (onglet Méthodes). Les projections supposent des conditions constantes : ce ne sont jamais des prédictions certaines, et jamais un outil de décision officielle.
@@ -470,6 +652,113 @@ export default function App() {
 
           {/* ==================== SURVEILLANCE ==================== */}
           <TabsContent value="surveillance" className="space-y-3">
+            {disease !== "covid" && survDis ? (
+              <div className="space-y-3">
+                <ParamCard title={"Surveillance — " + DIS[disease].label}>
+                  <div className="text-xs text-slate-400">{DIS[disease].src}. Moisson du 17/12/2026, sources et définitions exactes dans l'onglet Méthodes.</div>
+                  {disease === "grippe" ? (
+                    <div className="flex items-center gap-2"><Switch checked={grippeAll} onCheckedChange={setGrippeAll} id="sw-gall" /><Label htmlFor="sw-gall" className="text-xs">Toutes les saisons (2013-2026) au lieu des ~6 dernières</Label></div>
+                  ) : null}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    {survDis.kind === "grippe" ? (
+                      <StatBox label="Dernière semaine" value={nf0.format(survDis.last)} sub={"semaine ISO " + GRIPPE_WEEKS[GRIPPE_INC.length - 1]} />
+                    ) : null}
+                    {survDis.kind === "grippe" ? <StatBox label="Pic de la saison en cours" value={nf0.format(survDis.seasonMax)} sub={"semaine ISO " + survDis.seasonSem + " (40 dernières semaines)"} /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label="Moyenne hebdo 2013-2026" value={nf0.format(survDis.total / survDis.n)} sub="consultations ILI, France" /> : null}
+                    {survDis.kind === "grippe" ? <StatBox label="Semaines embarquées" value={String(survDis.n)} sub="API Sentinelles, indicateur ILI" /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label="Total 2025" value="873" sub="cas déclarés (bilan SpF)" /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label="2026 (au 30 nov.)" value="119" sub="cas déclarés, provisoire" /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label="Pic mensuel 2025" value="247" sub="mi-mars → mi-avril" /> : null}
+                    {survDis.kind === "rougeole" ? <StatBox label="Moyenne 2018-2019" value="≈ 2 778/an" sub="dernière grande épidémie" /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label="Vague 2022 (clade IIb)" value="4 975" sub="dont 4 120 confirmés" /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label="2023 / 2024" value="222 / 52" sub="cas signalés" /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label="2025" value="188" sub="cas signalés (SpF)" /> : null}
+                    {survDis.kind === "mpox" ? <StatBox label="2026 (au 31 oct.)" value="465" sub="vague clade Ib, provisoire" /> : null}
+                  </div>
+                </ParamCard>
+                {survDis.kind === "grippe" ? (
+                  <div className="h-[420px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ComposedChart data={survDis.rows} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                        <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                        <XAxis dataKey="x" tick={{ fontSize: 10, fill: "#94a3b8" }} interval={Math.max(1, Math.floor(survDis.rows.length / 14))} tickFormatter={(x) => (survDis.rows[x] ? survDis.rows[x].lab : "")} />
+                        <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                        <Tooltip contentStyle={tooltipStyle} labelFormatter={(x) => (survDis.rows[x] ? "Semaine du " + survDis.rows[x].lab : "")} formatter={(v, n) => (Array.isArray(v) ? "[" + nf0.format(v[0]) + " ; " + nf0.format(v[1]) + "]" : nf0.format(v))} />
+                        <Legend wrapperStyle={{ fontSize: 11 }} />
+                        <Area dataKey="band" name="IC 95 % (Sentinelles)" stroke="none" fill="#38bdf8" fillOpacity={0.15} />
+                        <Line type="monotone" dataKey="inc" name="Incidence ILI" stroke="#38bdf8" strokeWidth={1.8} dot={false} />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : null}
+                {survDis.kind === "rougeole" ? (
+                  <div className="grid md:grid-cols-2 gap-3">
+                    <div className="h-[300px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={survDis.rows} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                          <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                          <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={1} angle={-30} textAnchor="end" height={48} />
+                          <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                          <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                          <Bar dataKey="cas" name="cas déclarés (pas de bulletin)" fill="#f59e0b" radius={[3, 3, 0, 0]} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="h-[300px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={survDis.annuel} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                          <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                          <XAxis dataKey="lab" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                          <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                          <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                          <Bar dataKey="cas" name="cas déclarés par an" fill="#fb923c" radius={[3, 3, 0, 0]} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </div>
+                ) : null}
+                {survDis.kind === "mpox" ? (
+                  <div className="space-y-3">
+                    <div className="h-[280px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={survDis.v2022} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                          <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                          <XAxis dataKey="lab" tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                          <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                          <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                          <Bar dataKey="cas" name="vague 2022 (clade IIb), cas déclarés/mois" fill="#a78bfa" radius={[3, 3, 0, 0]} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-3">
+                      <div className="h-[220px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <ComposedChart data={survDis.v2025} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                            <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                            <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={0} angle={-30} textAnchor="end" height={40} />
+                            <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                            <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                            <Bar dataKey="cas" name="2025 (confirmés/mois)" fill="#c4b5fd" radius={[3, 3, 0, 0]} />
+                          </ComposedChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="h-[220px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <ComposedChart data={survDis.v2026} margin={{ top: 8, right: 16, bottom: 4, left: 8 }}>
+                            <CartesianGrid stroke="#334155" strokeDasharray="3 3" />
+                            <XAxis dataKey="lab" tick={{ fontSize: 9, fill: "#94a3b8" }} interval={0} angle={-30} textAnchor="end" height={40} />
+                            <YAxis tick={{ fontSize: 10, fill: "#94a3b8" }} tickFormatter={(v) => nf0.format(v)} />
+                            <Tooltip contentStyle={tooltipStyle} formatter={(v) => nf0.format(v)} />
+                            <Bar dataKey="cas" name="2026 (clade Ib), signalés/pas" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
+                          </ComposedChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+            <>
             <ParamCard title="Paramètres">
               <div className="flex flex-wrap gap-1.5">
                 {COUNTRY_LIST.map((c) => (
@@ -506,12 +795,15 @@ export default function App() {
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+            </>
+            )}
           </TabsContent>
 
           {/* ==================== R0 / RT ==================== */}
           <TabsContent value="rt" className="space-y-3">
             <ParamCard title="Série analysée et paramètres du Rt">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                {disease === "covid" ? (
                 <div>
                   <Label className="text-xs">Pays</Label>
                   <div className="flex flex-wrap gap-1 mt-1">
@@ -521,6 +813,18 @@ export default function App() {
                   </div>
                   <div className="mt-1"><Badge className="bg-slate-800 border-slate-700 text-slate-300">{isDaily ? "quotidien" : "hebdomadaire"}</Badge></div>
                 </div>
+                ) : (
+                <div className="md:col-span-2 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Badge className="bg-amber-950 text-amber-300 border-amber-800">SI gelé (B2)</Badge>
+                    <Badge className="bg-slate-800 border-slate-700 text-slate-300">{DIS[disease].label} — série {disease === "grippe" ? "hebdomadaire" : "mensuelle (quasi)"}</Badge>
+                  </div>
+                  <Row label="Intervalle sériel gelé" value={DIS[disease].siTxt} />
+                  <div className="text-[11px] text-slate-500">{DIS[disease].siSrc}</div>
+                  <div className="text-[11px] text-slate-500">{DIS[disease].src}. Le SI est converti dans l'unité de la série ({DIS[disease].stepDays === 7 ? "semaine" : "mois"}) pour l'estimation.</div>
+                </div>
+                )}
+                {disease === "covid" ? (
                 <div>
                   <Label className="text-xs">Indicateur</Label>
                   <div className="flex gap-1 mt-1">
@@ -529,12 +833,15 @@ export default function App() {
                   </div>
                   <div className="text-[11px] text-slate-500 mt-1">Rt sur décès = transmission d'il y a ~2-3 semaines (délai infection-décès, non corrigé).</div>
                 </div>
+                ) : null}
                 <div className="space-y-1">
                   <div className="flex items-center gap-2"><Switch checked={invTime} onCheckedChange={setInvTime} id="sw-inv" /><Label htmlFor="sw-inv" className="text-xs">Temps inversé (l'affichage signature de ton app 2021)</Label></div>
                   <Button size="sm" variant="outline" onClick={sendRtToSeir}>Envoyer ce Rt vers le SEIR comme R0</Button>
                 </div>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {disease === "covid" ? (
+                <>
                 <div>
                   <Label className="text-xs">SI minimal (j) : {siMin}</Label>
                   <Slider value={[siMin]} onValueChange={(v) => { setSiMin(v[0]); if (siMax < v[0]) setSiMax(v[0]); }} min={1} max={12} step={1} />
@@ -543,20 +850,26 @@ export default function App() {
                   <Label className="text-xs">SI maximal (j) : {siMax}</Label>
                   <Slider value={[siMax]} onValueChange={(v) => { setSiMax(v[0]); if (siMin > v[0]) setSiMin(v[0]); }} min={1} max={14} step={1} />
                 </div>
+                </>
+                ) : (
+                <div className="md:col-span-2 p-2 rounded border border-amber-900/60 bg-amber-950/20 text-[11px] text-amber-200/90 leading-snug">
+                  SI gelé (B2) : {DIS[disease].siTxt} — non modifiable, discipline du pré-enregistrement. Écart-type gelé : {DIS[disease].sdD} j. {DIS[disease].siSrc}
+                </div>
+                )}
                 <div>
                   <Label className="text-xs">Fenêtre (pas de la série) : {rtWindow}</Label>
-                  <Slider value={[rtWindow]} onValueChange={(v) => setRtWindow(v[0])} min={isDaily ? 3 : 1} max={isDaily ? 21 : 6} step={1} />
+                  <Slider value={[rtWindow]} onValueChange={(v) => setRtWindow(v[0])} min={isDaily ? 3 : (disease === "covid" ? 1 : 2)} max={isDaily ? 21 : (disease === "covid" ? 6 : 4)} step={1} />
                 </div>
                 <div>
-                  <Label className="text-xs">Incidence min. sur la fenêtre ({isDaily ? "jour" : "semaine"})</Label>
+                  <Label className="text-xs">Incidence min. sur la fenêtre ({isDaily ? "jour" : disease === "covid" ? "semaine" : "mois"})</Label>
                   <Input type="number" value={rtSeuil} onChange={(e) => setRtSeuil(Math.max(0, Number(e.target.value) || 0))} className="h-8 text-xs" />
                 </div>
               </div>
             </ParamCard>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <StatBox label="Rt le plus récent" value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={lastIdx === null ? "sous le seuil" : "médiane, IC 95 % : " + nf2.format(rt.lo[lastIdx]) + " - " + nf2.format(rt.hi[lastIdx])} />
-              <StatBox label="Fenêtre" value={rtWindow + (isDaily ? " j" : " sem.")} sub="glissante, pas de 1" />
-              <StatBox label="Intervalle sériel" value={"[" + siMin + " ; " + siMax + "] j"} sub="moyenne tirée dedans, écart-type ~1,5" />
+              <StatBox label="Fenêtre" value={rtWindow + " " + stepName} sub="glissante, pas de 1" />
+              <StatBox label="Intervalle sériel" value={disease === "covid" ? "[" + siMin + " ; " + siMax + "] j" : DIS[disease].siTxt} sub={disease === "covid" ? "moyenne tirée dedans, écart-type ~1,5" : "gelé B2"} />
               <StatBox label="Dernière fenêtre" value={lastIdx === null ? "-" : series.labels[rt.windows[lastIdx].e]} sub={series.unit} />
             </div>
             <div className="h-[380px] rounded-lg border border-slate-800 bg-slate-900/40 p-2">
@@ -579,11 +892,11 @@ export default function App() {
           {/* ==================== PROJECTIONS ==================== */}
           <TabsContent value="proj" className="space-y-3">
             <ParamCard title="Projection à court terme (équations de renouvellement)">
-              <div className="text-xs text-slate-400">Série : {COUNTRY_FR[rtCountry] || rtCountry}, {rtMetric === "cases" ? "nouveaux cas" : "nouveaux décès"} ({isDaily ? "quotidien" : "hebdomadaire"}). Le R est tiré de la posteriori Rt de la dernière fenêtre valide ci-dessus.</div>
+              <div className="text-xs text-slate-400">Série : {disease === "covid" ? COUNTRY_FR[rtCountry] || rtCountry : DIS[disease].label}, {disease === "covid" ? (rtMetric === "cases" ? "nouveaux cas" : "nouveaux décès") : DIS[disease].srcShort || DIS[disease].src} ({series.step === 1 ? "quotidien" : disease === "covid" || disease === "grippe" ? "hebdomadaire" : "mensuel (quasi)"}). Le R est tiré de la posteriori Rt de la dernière fenêtre valide ci-dessus.</div>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 <div>
-                  <Label className="text-xs">Horizon : {horizon} {isDaily ? "jours" : "semaines"}</Label>
-                  <Slider value={[horizon]} onValueChange={(v) => setHorizon(v[0])} min={7} max={isDaily ? 60 : 16} step={1} />
+                  <Label className="text-xs">Horizon : {horizon} {stepName}</Label>
+                  <Slider value={[horizon]} onValueChange={(v) => setHorizon(v[0])} min={isDaily ? 7 : 2} max={isDaily ? 60 : (disease === "mpox" || disease === "rougeole" ? 12 : 16)} step={1} />
                 </div>
                 <div>
                   <Label className="text-xs">Scénario sur R : ×{scen}</Label>
@@ -598,9 +911,9 @@ export default function App() {
             </ParamCard>
             {projRead ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                <StatBox label={"Total projeté sur " + horizon + " " + (isDaily ? "j" : "sem.")} value={nf0.format(projRead.sum)} sub="trajectoire médiane" />
+                <StatBox label={"Total projeté sur " + horizon + " " + stepShort} value={nf0.format(projRead.sum)} sub="trajectoire médiane" />
                 <StatBox label="IC 95 % du total" value={nf0.format(projRead.sumLo) + " - " + nf0.format(projRead.sumHi)} sub="somme des bandes" />
-                <StatBox label={"Pic médian (" + (isDaily ? "j" : "sem.") + ")"} value={nf0.format(projRead.peak)} />
+                <StatBox label={"Pic médian (" + stepShort + ")"} value={nf0.format(projRead.peak)} />
                 <StatBox label="Ancrage Rt" value={lastIdx === null ? "-" : nf2.format(rt.med[lastIdx])} sub={"×" + scen + " appliqué"} />
               </div>
             ) : null}
@@ -625,10 +938,17 @@ export default function App() {
           {/* ==================== SEIR ==================== */}
           <TabsContent value="seir" className="space-y-3">
             <ParamCard title="Modèle compartimental SEIR (déterministe, RK4)">
+              <div className="flex flex-wrap items-center gap-1 mb-2">
+                <span className="text-[11px] text-slate-500 mr-1">Presets :</span>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: 2.5, latent: 3, infectious: 5 })}>Covid (R0 2,5 ; lat 3 j ; inf 5 j)</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.grippe.r0, latent: 2, infectious: 3 })}>Grippe (R0 1,5 ; lat 2 ; inf 3) — {DIS.grippe.r0Txt}</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.rougeole.r0, latent: 10, infectious: 7 })}>Rougeole (R0 12 ; lat 10 ; inf 7) — {DIS.rougeole.r0Txt}</Button>
+                <Button size="sm" variant="outline" onClick={() => loadSeir({ R0: DIS.mpox.r0, latent: 8, infectious: 21 })}>Mpox (R0 1,3 ; lat 8 ; inf 21) — {DIS.mpox.r0Txt}</Button>
+              </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <Label className="text-xs">R0 : {nf2.format(seir.R0)}</Label>
-                  <Slider value={[seir.R0 * 100]} onValueChange={(v) => setSeir((s) => ({ ...s, R0: v[0] / 100 }))} min={30} max={800} step={5} />
+                  <Slider value={[seir.R0 * 100]} onValueChange={(v) => setSeir((s) => ({ ...s, R0: v[0] / 100 }))} min={30} max={2000} step={5} />
                 </div>
                 <div>
                   <Label className="text-xs">Durée de latence (j) : {seir.latent}</Label>
@@ -700,7 +1020,11 @@ export default function App() {
                 <div className="space-y-2">
                   <Label className="text-xs">Colle ta série (valeurs séparées par des espaces, virgules, retours à la ligne ; un point par jour ou par semaine)</Label>
                   <textarea value={customText} onChange={(e) => setCustomText(e.target.value)} rows={6} className="w-full rounded-md border border-slate-700 bg-slate-900 text-xs font-mono px-2 py-1.5" placeholder={"ex. foyers hebdomadaires :\n0 0 1 2 5 9 14 22 30 41 55 68 80 91 100 ..."} />
-                  <Button size="sm" onClick={() => setCustomReq(customText)}>Analyser la série</Button>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Button size="sm" onClick={() => setCustomReq(customText)}>Analyser la série</Button>
+                    <input type="file" accept=".csv,.txt,.tsv" className="text-[11px] text-slate-400 file:mr-2 file:rounded file:border-0 file:bg-slate-800 file:px-2 file:py-1 file:text-[11px] file:text-slate-300" onChange={(e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { const vals = String(rd.result).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/[,;\t ]+/).filter(Boolean).pop()).filter((x) => x !== undefined && !isNaN(Number(x))).join(" "); setCustomText(vals); }; rd.readAsText(f); }} />
+                    <span className="text-[10px] text-slate-500">Import CSV/TXT (WAHIS : exporter les nouveaux foyers par semaine, la dernière colonne de chaque ligne est prise)</span>
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -729,7 +1053,7 @@ export default function App() {
                   </div>
                 </div>
               </div>
-              <div className="text-[11px] text-slate-500">Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici (connecteur automatique prévu en v0.2).</div>
+              <div className="text-[11px] text-slate-500">Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici ou importe le CSV directement (connecteur automatique prévu en v0.3).</div>
             </ParamCard>
             {customRes && customRes.error ? <div className="text-sm text-amber-300">{customRes.error}</div> : null}
             {customRes && !customRes.error ? (
@@ -817,6 +1141,10 @@ export default function App() {
                   <p className="text-xs mt-1">Séries JHU CSSE (via disease.sh), cumuls convertis en incidences par différence, valeurs négatives forcées à 0 (corrections rétroactives des sources). France : quotidien, 27/10/2021 - 09/03/2023 (499 jours). Allemagne, Espagne, États-Unis, Italie, Pologne, Royaume-Uni, Suède : agrégation en blocs de 7 jours (71-72 semaines). Populations Banque mondiale 2021 arrondies. Moisson du 17/12/2026.</p>
                 </div>
                 <div>
+                  <div className="font-semibold text-slate-100">Données v0.2 et gels B2 (SI/R0 par maladie)</div>
+                  <p className="text-xs mt-1">Grippe : réseau Sentinelles (INSERM, Sorbonne Université), API Sentiweb, consultations ILI hebdomadaires France, 715 semaines (saisons 2013-14 à 2026-50), avec bandes d'incertitude publiées. Rougeole : Santé publique France, signalement obligatoire, cumuls mensuels des bulletins nationaux 2025-2026 (incidences = différences des cumuls) + totaux annuels 2018-2025. Mpox : Santé publique France, bilans 2022 et 2025 + bulletins 2026 (vague clade Ib). Gels B2 (non modifiables dans l'app) : SI grippe 2,2-3,6 j (Lessler 2016, AJE, 10.1093/aje/kwu209 ; Cowling 2009, 10.1097/EDE.0b013e31819d1092) ; SI rougeole 12,4 j IC95 11,5-13,4 et R0 médian 11,5 (méta-analyse 2026, 10.1017/S0950268826101848) ; SI mpox 8,7 j (Charniga, EID 2024, 10.3201/eid3006.231095), R ≈ 1,33 début 2022 (J Med Virol 2023, 10.1002/jmv.28248). Convention documentée : quand l'écart-type du SI n'est pas publié, sd = 45 % de la moyenne (rougeole 5,6 j, mpox 3,9 j). Le SI en jours est converti dans l'unité de la série (semaine, mois) avant estimation : quand le SI est inférieur au pas mensuel, le Rt devient un détecteur de croissance relative, pas un taux de reproduction classique. Caveats : données de déclaration provisoires révisables ; pas mensuels quasi-réguliers (30,44 j) alignés sur les dates de bulletin, irréguliers en pratique ; série mpox 2022 courte (8 points) = Rt indicatif ; les Rt des séries agrégées par blocs de 7 jours (pays covid hebdo) utilisaient à tort un SI en semaines en v0.1, corrigé en v0.2 (SI converti en jours, pas en jours).</p>
+                </div>
+                <div>
                   <div className="font-semibold text-slate-100">Validation (esprit M0 du dossier RiscPredicc)</div>
                   <p className="text-xs mt-1">Self-test sur données synthétiques : 6/6 PASS (moyenne du SI discret exacte à 0,005 ; R récupéré à 2,64 contre un R vrai de 2,72 sur croissance exponentielle ; déclin bien sous 1 ; projection à plat stable ; conservation stricte du SEIR ; pas d'épidémie sous le seuil critique).</p>
                 </div>
@@ -826,14 +1154,14 @@ export default function App() {
                 </div>
                 <div>
                   <div className="font-semibold text-slate-100">Généalogie</div>
-                  <p className="text-xs mt-1">App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan &amp; M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : même méthode de Cori réimplémentée en JavaScript, extensions projections + SEIR + épizooties + historique.</p>
+                  <p className="text-xs mt-1">App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan &amp; M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : même méthode de Cori réimplémentée en JavaScript, extensions projections + SEIR + épizooties + historique ; v0.2 (17/12/2026) : grippe, rougeole, mpox sourcés, SI/R0 gelés B2 par maladie, import CSV dans l'analyseur libre, correction du SI des séries hebdo agrégées.</p>
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
         </Tabs>
         <div className="text-[11px] text-slate-500 pt-1">
-          EpiPredicc v0.1 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display &amp; analysis » (T. Suchan &amp; M. Mace, 2020-2021). Les données des autres épidémies humaines (grippe, mpox, rougeole) et le connecteur WAHIS automatique sont prévus en v0.2.
+          EpiPredicc v0.2 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display &amp; analysis » (T. Suchan &amp; M. Mace, 2020-2021). v0.2 : grippe (Sentinelles), rougeole et mpox (Santé publique France), SI/R0 gelés B2 par maladie, import CSV (WAHIS).
         </div>
       </div>
     </div>
