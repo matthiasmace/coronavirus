@@ -478,14 +478,65 @@ const ZOOMS = [
   { d: Infinity, fr: "Tout", en: "All" }
 ];
 
-/* ============================== FICHES ÉPIZOOTIES / HISTORIQUE (bilingues) ============================== */
-const EPIZO_DATA = [
-  { name: { fr: "Influenza aviaire hautement pathogène (H5Nx)", en: "Highly pathogenic avian influenza (H5Nx)" }, species: { fr: "Volailles, oiseaux sauvages", en: "Poultry, wild birds" }, r0: { fr: "1 à >3 selon le système de production (indicatif)", en: "1 to >3 depending on production system (indicative)" }, si: { fr: "2-4 j", en: "2-4 d" }, note: { fr: "Maladie la plus déclarée à l'OMSA en 2023 (rapport d'activité du directeur général, 91e session générale). Jonction H-EPI-1 du dossier RiscPredicc : la barrière d'espèce reste le goulot documenté. Données françaises réelles par campagne : voir le bloc IAHP ci-dessus dans l'onglet Épizooties.", en: "Most-reported disease at WOAH in 2023 (Director General's activity report, 91st General Session). H-EPI-1 junction of the RiscPredicc dossier: the species barrier remains the documented bottleneck. Real French per-season data: see the HPAI block in the Epizootics view." } },
-  { name: { fr: "Fièvre aphteuse", en: "Foot-and-mouth disease" }, species: { fr: "Bovins, ovins, caprins, suidés", en: "Cattle, sheep, goats, swine" }, r0: { fr: "2-4 en populations denses non vaccinées (indicatif)", en: "2-4 in dense unvaccinated populations (indicative)" }, si: { fr: "3-5 j", en: "3-5 d" }, note: { fr: "Maladie OMSA listée, potentiel de diffusion explosive en cheptel naïf.", en: "WOAH-listed disease, explosive spread potential in naive livestock." } },
-  { name: { fr: "Peste des petits ruminants (PPR)", en: "Peste des petits ruminants (PPR)" }, species: { fr: "Ovins, caprins", en: "Sheep, goats" }, r0: { fr: "2-5 selon la densité (indicatif)", en: "2-5 depending on density (indicative)" }, si: { fr: "4-6 j", en: "4-6 d" }, note: { fr: "Campagne mondiale d'éradication OMSA/FAO visant 2030.", en: "Global WOAH/FAO eradication campaign targeting 2030." } },
-  { name: { fr: "Peste porcine africaine (PPA)", en: "African swine fever (ASF)" }, species: { fr: "Suidés domestiques et sauvages", en: "Domestic and wild suids" }, r0: { fr: "1,5-3 en élevage, variable en sauvage (indicatif)", en: "1.5-3 on farms, variable in wild boar (indicative)" }, si: { fr: "5-7 j", en: "5-7 d" }, note: { fr: "Pas de vaccin disponible à l'échelle de campagne dans l'UE : la diffusion dépend fortement des pratiques (viande, biosécurité).", en: "No campaign-scale vaccine available in the EU: spread strongly depends on practices (meat, biosecurity)." } },
-  { name: { fr: "Rage", en: "Rabies" }, species: { fr: "Tous mammifères", en: "All mammals" }, r0: { fr: "1-2 en population canine non vaccinée (indicatif)", en: "1-2 in unvaccinated dog populations (indicative)" }, si: { fr: "semaines à mois", en: "weeks to months" }, note: { fr: "Intervalle sériel très long : le Rt de renouvellement court est inadapté, la fiche sert de référence.", en: "Very long serial interval: the short-renewal Rt is unsuitable, this card is a reference only." } }
-];
+/* ============================== MALADIES ANIMALES (v0.4 : même rang de navigation que les maladies humaines) ============================== */
+/* Ordre = importance. Fiches : OMSA (woah.org, fiches techniques) + littérature vétérinaire, valeurs INDICATIVES (règle B2 : à figer avant analyse).
+   SI gelés B2 ; convention sd = 45 % de la moyenne quand l'écart-type n'est pas publié.
+   AUCUNE série temporelle fine embarquée (sauf IAHP = foyers officiels par campagne) : l'API WAHIS (wahis.woah.org) refuse
+   l'accès automatisé (constat 17/12/2026) et il n'existe pas de CSV ouvert des foyers par semaine. Voie Rt/projections :
+   export WAHIS (interface publique) → analyseur libre de la vue, pré-paramétré avec le SI gelé de la fiche. */
+const ANIMALS = {
+  iahp: {
+    nav: { fr: "IAHP", en: "HPAI" },
+    name: { fr: "Influenza aviaire hautement pathogène (H5Nx)", en: "Highly pathogenic avian influenza (H5Nx)" },
+    species: { fr: "Volailles, oiseaux sauvages", en: "Poultry, wild birds" },
+    r0: { fr: "1 à >3 selon le système de production (indicatif)", en: "1 to >3 depending on production system (indicative)" },
+    si: { fr: "2-4 j (moyenne 3,0 j ; gel B2)", en: "2-4 d (mean 3.0 d; frozen B2)" },
+    siMeanD: 3, siSdD: 1.35,
+    note: { fr: "Maladie la plus déclarée à l'OMSA en 2023 (rapport d'activité du directeur général, 91e session générale). Jonction H-EPI-1 du dossier RiscPredicc : la barrière d'espèce reste le goulot documenté. Seule maladie animale de l'app avec des données officielles françaises chargées : foyers déclarés par campagne (bloc ci-dessous).", en: "Most-reported disease at WOAH in 2023 (Director General's activity report, 91st General Session). H-EPI-1 junction of the RiscPredicc dossier: the species barrier remains the documented bottleneck. The only animal disease in the app with official French data loaded: reported outbreaks per season (block below)." },
+    meth: { fr: "Données réelles embarquées : foyers déclarés en France par campagne août→juillet, 2020-21 à 2026-27 (DGAL/OMSA/Anses ; sources détaillées dans le bloc IAHP de la vue). Attention à l'unité : c'est un comptage de foyers (élevages + basse-cours), pas d'animaux ni d'infections individuelles ; toute estimation Rt sur une telle série est un Rt de détection de foyers. Pour une série hebdomadaire, l'API WAHIS refuse l'accès automatisé : exporter les nouveaux foyers par semaine depuis l'interface publique WAHIS et les passer à l'analyseur libre (pré-rempli SI 3,0 j / écart-type 1,35, convention sd = 45 %). La saison 2021-22 (1 377 foyers) montre le potentiel en cheptel naïf.", en: "Embedded real data: outbreaks reported in France per August→July season, 2020-21 to 2026-27 (DGAL/WOAH/Anses; detailed sources in the view's HPAI block). Mind the unit: these are outbreak counts (farms + backyards), not animals or individual infections; any Rt estimated on such a series is an outbreak-detection Rt. For a weekly series, the WAHIS API rejects automated access: export new outbreaks per week from the public WAHIS interface and feed them to the free-series analyzer (pre-filled SI 3.0 d / sd 1.35, sd = 45% convention). The 2021-22 season (1,377 outbreaks) shows the potential in naive poultry." }
+  },
+  aphteuse: {
+    nav: { fr: "Fièvre aphteuse", en: "Foot-and-mouth" },
+    name: { fr: "Fièvre aphteuse", en: "Foot-and-mouth disease" },
+    species: { fr: "Bovins, ovins, caprins, suidés", en: "Cattle, sheep, goats, swine" },
+    r0: { fr: "2-4 en populations denses non vaccinées (indicatif)", en: "2-4 in dense unvaccinated populations (indicative)" },
+    si: { fr: "3-5 j (moyenne 4,0 j ; gel B2)", en: "3-5 d (mean 4.0 d; frozen B2)" },
+    siMeanD: 4, siSdD: 1.8,
+    note: { fr: "Maladie OMSA listée, potentiel de diffusion explosive en cheptel naïf. La France est officiellement indemne : le risque passe surtout par l'importation (animaux, produits), comme dans les crises européennes classiques.", en: "WOAH-listed disease, explosive spread potential in naive livestock. France is officially free: the risk passes mostly through imports (animals, products), as in the classic European crises." },
+    meth: { fr: "Aucune série temporelle embarquée : la France est officiellement indemne (statut OMSA d'indemnité sans vaccination), donc aucune série française n'existe à embarquer, et l'API WAHIS refuse l'accès automatisé pour les foyers d'autres pays. Voie Rt/projections : export des nouveaux foyers par semaine depuis l'interface publique WAHIS (pays au choix) → analyseur libre, pré-rempli SI 4,0 j / écart-type 1,8 (convention sd = 45 %). Le Rt d'une série de foyers mesure la détection d'élevages infectés, pas la transmission individuelle ; l'abattage préventif et la vaccination modifient R bien plus vite que pour les maladies humaines.", en: "No embedded time series: France is officially free (WOAH free status without vaccination), so no French series exists to embed, and the WAHIS API rejects automated access for other countries' outbreaks. Rt/projections route: export new outbreaks per week from the public WAHIS interface (country of choice) → free-series analyzer, pre-filled SI 4.0 d / sd 1.8 (sd = 45% convention). The Rt of an outbreak series measures detection of infected farms, not individual transmission; preventive culling and vaccination change R far faster than for human diseases." }
+  },
+  ppa: {
+    nav: { fr: "PPA", en: "ASF" },
+    name: { fr: "Peste porcine africaine (PPA)", en: "African swine fever (ASF)" },
+    species: { fr: "Suidés domestiques et sauvages", en: "Domestic and wild suids" },
+    r0: { fr: "1,5-3 en élevage, variable en sauvage (indicatif)", en: "1.5-3 on farms, variable in wild boar (indicative)" },
+    si: { fr: "5-7 j (moyenne 6,0 j ; gel B2)", en: "5-7 d (mean 6.0 d; frozen B2)" },
+    siMeanD: 6, siSdD: 2.7,
+    note: { fr: "Pas de vaccin disponible à l'échelle de campagne dans l'UE : la diffusion dépend fortement des pratiques (viande, biosécurité). En diffusion en Europe depuis 2007 (Géorgie → Union européenne), cycle sauvage et élevage imbriqués.", en: "No campaign-scale vaccine available in the EU: spread strongly depends on practices (meat, biosecurity). Spreading across Europe since 2007 (Georgia → European Union), with intertwined wild boar and farm cycles." },
+    meth: { fr: "Aucune série embarquée : l'API WAHIS refuse l'accès automatisé et les auto-déclarations OMSA donnent des événements ponctuels, pas des séries hebdomadaires ouvertes. Voie Rt/projections : export des nouveaux foyers par semaine (élevages) depuis l'interface publique WAHIS → analyseur libre, pré-rempli SI 6,0 j / écart-type 2,7 (convention sd = 45 %). Spécificité : double épidémiologie (cycle sauvage du sanglier vs élevage), un Rt agrégé mélange les deux ; la létalité est quasi totale en suidés domestiques, donc « cas » ≈ « foyers × effectifs ».", en: "No embedded series: the WAHIS API rejects automated access and WOAH self-declarations give one-off events, not open weekly series. Rt/projections route: export new outbreaks per week (farms) from the public WAHIS interface → free-series analyzer, pre-filled SI 6.0 d / sd 2.7 (sd = 45% convention). Specificity: dual epidemiology (wild boar cycle vs farms), an aggregated Rt mixes both; case fatality is near-total in domestic suids, so \"cases\" ≈ \"outbreaks × herd sizes\"." }
+  },
+  ppr: {
+    nav: { fr: "PPR", en: "PPR" },
+    name: { fr: "Peste des petits ruminants (PPR)", en: "Peste des petits ruminants (PPR)" },
+    species: { fr: "Ovins, caprins", en: "Sheep, goats" },
+    r0: { fr: "2-5 selon la densité (indicatif)", en: "2-5 depending on density (indicative)" },
+    si: { fr: "4-6 j (moyenne 5,0 j ; gel B2)", en: "4-6 d (mean 5.0 d; frozen B2)" },
+    siMeanD: 5, siSdD: 2.25,
+    note: { fr: "Campagne mondiale d'éradication OMSA/FAO visant 2030. Absente de l'UE continentale ; foyers historiques en Turquie et au Maghreb sous surveillance.", en: "Global WOAH/FAO eradication campaign targeting 2030. Absent from continental EU; historical foci in Turkey and the Maghreb under surveillance." },
+    meth: { fr: "Aucune série embarquée : la PPR sévit surtout hors d'Europe (Afrique, Asie, Moyen-Orient) et l'API WAHIS refuse l'accès automatisé. Voie Rt/projections : export des nouveaux foyers par semaine depuis l'interface publique WAHIS (pays au choix) → analyseur libre, pré-rempli SI 5,0 j / écart-type 2,25 (convention sd = 45 %). Suivre le Rt par région donne la mesure de l'effort restant pour la campagne d'éradication mondiale OMSA/FAO (horizon 2030).", en: "No embedded series: PPR mostly circulates outside Europe (Africa, Asia, Middle East) and the WAHIS API rejects automated access. Rt/projections route: export new outbreaks per week from the public WAHIS interface (country of choice) → free-series analyzer, pre-filled SI 5.0 d / sd 2.25 (sd = 45% convention). Tracking the regional Rt measures the remaining effort for the global WOAH/FAO eradication campaign (2030 horizon)." }
+  },
+  rage: {
+    nav: { fr: "Rage", en: "Rabies" },
+    name: { fr: "Rage", en: "Rabies" },
+    species: { fr: "Tous mammifères", en: "All mammals" },
+    r0: { fr: "1-2 en population canine non vaccinée (indicatif)", en: "1-2 in unvaccinated dog populations (indicative)" },
+    si: { fr: "semaines à mois (convention gel B2 : 21 j / écart-type 10)", en: "weeks to months (frozen B2 convention: 21 d / sd 10)" },
+    siMeanD: 21, siSdD: 10,
+    note: { fr: "Intervalle sériel très long : le Rt de renouvellement court est inadapté, la fiche sert de référence. La rage canine reste à l'origine de la quasi-totalité des décès humains (OMS) ; la vaccination canine est l'outil central.", en: "Very long serial interval: the short-renewal Rt is unsuitable, this card is a reference. Dog-mediated rabies still causes almost all human deaths (WHO); dog vaccination is the central tool." },
+    meth: { fr: "Cas particulier : l'intervalle sériel de la rage se compte en semaines à mois (incubation), pas en jours. Le Rt de renouvellement à fenêtre courte, conçu pour des SI de quelques jours, est structurellement inadapté : toute série passée à l'analyseur (pré-rempli SI 21 j / écart-type 10, convention B2) doit être interprétée comme un taux de croissance transformé, pas comme un Rt individual. Aucune série embarquée (WAHIS bloqué) ; pour la rage, les données de surveillance nationale (spécimens confirmés) sont la meilleure série candidate, en pas hebdomadaires ou mensuels.", en: "Special case: the rabies serial interval is counted in weeks to months (incubation), not days. The short-window renewal Rt, designed for SI of a few days, is structurally unsuitable: any series fed to the analyzer (pre-filled SI 21 d / sd 10, B2 convention) must be read as a transformed growth rate, not an individual-level Rt. No embedded series (WAHIS blocked); for rabies, national surveillance data (confirmed specimens) are the best candidate series, in weekly or monthly steps." }
+  }
+};
+const ANIMAL_KEYS = Object.keys(ANIMALS);
 const HISTO_DATA = [
   { name: { fr: "Grippe « russe » 1889-1892", en: "Russian flu 1889-1892" }, info: { fr: "3 vagues mondiales. R0 ≈ 2 estimé en France (Valleron et al. 2010, PLoS ONE : valeur indicative, à confirmer avant tout gel B2). CFR ≈ 0,1-0,5 %. Jonction : projet « grippe russe / HCoV-OC43 » de Matthias (hypothèse d'origine zoonotique bovine, phylodynamique BEAST2).", en: "3 worldwide waves. R0 ≈ 2 estimated in France (Valleron et al. 2010, PLoS ONE: indicative value, to be confirmed before any B2 freeze). CFR ≈ 0.1-0.5%. Junction: Matthias's \"Russian flu / HCoV-OC43\" project (bovine zoonotic origin hypothesis, BEAST2 phylodynamics)." }, preset: { R0: 2.0, latent: 2, infectious: 3, cases0: 500 } },
   { name: { fr: "Grippe « espagnole » 1918 (H1N1)", en: "Spanish flu 1918 (H1N1)" }, info: { fr: "R0 ≈ 1,4-2,0 selon les estimations classiques (Mills et al. 2004, Nature ; Ferguson et al. 2005). CFR ≈ 2-3 % (Taubenberger & Morens). Trois vagues dont une « prélude » au printemps 1918.", en: "R0 ≈ 1.4-2.0 according to classic estimates (Mills et al. 2004, Nature; Ferguson et al. 2005). CFR ≈ 2-3% (Taubenberger & Morens). Three waves including a spring 1918 \"herald\" wave." }, preset: { R0: 1.8, latent: 2, infectious: 3, cases0: 1000 } },
@@ -501,21 +552,23 @@ const L = {
   stepJs: { fr: "j", en: "d" },
   stepWs: { fr: "sem.", en: "wk" },
   stepMs: { fr: "m", en: "mo" },
-  sub: { fr: "Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Covid-19, grippe, rougeole, mpox. Héritage : app R/Shiny « T. Suchan & M. Mace » (2020-2021).", en: "Epidemics and epizootics: surveillance, R0/Rt (Cori et al. 2013, inherited from your Shiny webapp), stochastic projections, SEIR model. Covid-19, influenza, measles, mpox. Heritage: R/Shiny app \"T. Suchan & M. Mace\" (2020-2021)." },
+  sub: { fr: "Épidémies et épizooties : surveillance, R0/Rt (méthode de Cori 2013, héritée de ta webapp Shiny), projections stochastiques, modèle SEIR. Humaines : covid-19, grippe, rougeole, mpox. Animales : IAHP, fièvre aphteuse, PPA, PPR, rage. Héritage : app R/Shiny « T. Suchan & M. Mace » (2020-2021).", en: "Epidemics and epizootics: surveillance, R0/Rt (Cori et al. 2013, inherited from your Shiny webapp), stochastic projections, SEIR model. Human: covid-19, influenza, measles, mpox. Animal: HPAI, foot-and-mouth disease, ASF, PPR, rabies. Heritage: R/Shiny app \"T. Suchan & M. Mace\" (2020-2021)." },
   bCovid: { fr: "Covid : JHU/CSSE 2021-23", en: "Covid: JHU/CSSE 2021-23" },
   bGrippe: { fr: "Grippe : Sentinelles 2013-26", en: "Flu: Sentinelles 2013-26" },
   bSpf: { fr: "Rougeole & mpox : SpF 2022-26", en: "Measles & mpox: SpF 2022-26" },
   bAnimal: { fr: "IAHP France : DGAL/OMSA/Anses", en: "HPAI France: DGAL/WOAH/Anses" },
-  bTest: { fr: "Self-test M0 : 21/21 PASS", en: "M0 self-test: 21/21 PASS" },
+  bTest: { fr: "Self-test M0 : 25/25 PASS + 30/30 rendus", en: "M0 self-test: 25/25 PASS + 30/30 renders" },
   frozenNote: { fr: "SI et R0 par défaut gelés (B2) pour cette maladie : voir Méthodes.", en: "SI and default R0 frozen (B2) for this disease: see Methods." },
   disclaimer: { fr: "Prototype exploratoire. Chaque chiffre est affiché avec son mode de calcul (vue Méthodes). Les projections supposent des conditions constantes : ce ne sont jamais des prédictions certaines, et jamais un outil de décision officielle.", en: "Exploratory prototype. Every figure is shown with its calculation method (Methods view). Projections assume constant conditions: they are never certain predictions, and never an official decision tool." },
   tSurveillance: { fr: "Surveillance", en: "Surveillance" },
   tRt: { fr: "R0 / Rt", en: "R0 / Rt" },
   tProj: { fr: "Projections", en: "Projections" },
   tSeir: { fr: "Modèle SEIR", en: "SEIR model" },
-  navEpizo: { fr: "Épizooties", en: "Epizootics" },
   navHisto: { fr: "Historique", en: "Historical" },
   navMeth: { fr: "Méthodes", en: "Methods" },
+  aNoSeries: { fr: "Pourquoi pas de courbe chargée comme pour les maladies humaines ? L'OMSA publie les foyers via WAHIS, dont l'API (wahis.woah.org) refuse l'accès automatisé, et il n'existe pas de CSV ouvert des foyers par semaine ; les publications officielles ne donnent que des totaux par campagne ou des événements ponctuels. La voie Rt/projections est néanmoins ouverte : exporter les nouveaux foyers par semaine depuis l'interface publique WAHIS, puis les coller ou les importer ci-dessous. L'analyseur est pré-paramétré avec le SI gelé (B2) de la fiche de cette maladie.", en: "Why no loaded curve as for the human diseases? WOAH publishes outbreaks through WAHIS, whose API (wahis.woah.org) rejects automated access, and no open CSV of weekly outbreaks exists; official publications only give per-season totals or one-off events. The Rt/projections route is still open: export new outbreaks per week from the public WAHIS interface, then paste or import them below. The analyzer is pre-parameterized with the frozen (B2) serial interval of this disease's card." },
+  aSiNote: { fr: "Gel B2 : l'analyseur libre de la vue de cette maladie est pré-rempli avec ce SI (moyenne et écart-type ; convention sd = 45 % de la moyenne quand l'écart-type n'est pas publié). Le SI s'exprime en pas de la série collée (jour ou semaine) : convertir si besoin.", en: "Frozen B2: the free-series analyzer of this disease's view is pre-filled with this SI (mean and standard deviation; sd = 45% of the mean convention when the sd is unpublished). The SI is expressed in the pasted series' steps (day or week): convert if needed." },
+  aR0Note: { fr: "R0 indicatif de la littérature : à figer avant toute analyse (règle B2). Jamais d'attribution causale sur la base d'une corrélation.", en: "Indicative literature R0: to be frozen before any analysis (B2 rule). Never a causal attribution from a correlation." },
   zoomLbl: { fr: "Zoom (balayage ~logarithmique) :", en: "Zoom (~log sweep):" },
   /* --- surveillance --- */
   survTitle: { fr: "Surveillance", en: "Surveillance" },
@@ -638,7 +691,7 @@ const L = {
   seirI: { fr: "I (infectieux)", en: "I (infectious)" },
   seirR: { fr: "R (retirés)", en: "R (removed)" },
   /* --- épizooties --- */
-  iahpTitle: { fr: "Influenza aviaire hautement pathogène — foyers déclarés en France, par campagne (données réelles v0.3)", en: "Highly pathogenic avian influenza — reported outbreaks in France, per season (real data v0.3)" },
+  iahpTitle: { fr: "Foyers IAHP déclarés en France, par campagne (données réelles)", en: "Reported HPAI outbreaks in France, per season (real data)" },
   iahpBars: { fr: "foyers déclarés (élevages + basse-cours)", en: "reported outbreaks (farms + backyards)" },
   iahpStatus: { fr: "Saison 2026-27 en cours : 9 foyers au 04/12/2026 (4 élevages commerciaux : Maine-et-Loire, Pas-de-Calais ; 5 basse-cours/captifs : Gironde, Seine-Maritime, Landes, Charente-Maritime). Niveau de risque national « élevé » depuis le 20/11/2026 (DGAL). Saison 2025-26 : 156 foyers dont 125 élevages commerciaux.", en: "2026-27 season ongoing: 9 outbreaks as of 2026-12-04 (4 commercial farms: Maine-et-Loire, Pas-de-Calais; 5 backyard/captive: Gironde, Seine-Maritime, Landes, Charente-Maritime). National risk level \"high\" since 2026-11-20 (DGAL). 2025-26 season: 156 outbreaks including 125 commercial farms." },
   iahpSrc: { fr: "Sources : DGAL (agriculture.gouv.fr, situation au 04/12/2026) ; auto-déclarations DGAL/OMSA du 14/08/2023 (saisons 2021-22 : 1377 foyers, 2022-23 : 402) et du 04/02/2025 (saison 2024-25 : 3 foyers, clôturé le 04/02/2025) ; avis Anses SABA2024SA0083 (saison 2023-24 : 10 foyers, données ADIS/EFSA) ; bilan 2020-21 : 488 élevages (DGAL 18/03/2021, Entraid). L'API WAHIS (wahis.woah.org) refuse l'accès automatisé : le circuit WAHIS reste la source amont, alimenté ici via les publications officielles et l'import CSV de l'analyseur libre.", en: "Sources: DGAL (agriculture.gouv.fr, situation as of 2026-12-04); DGAL/WOAH self-declarations of 2023-08-14 (2021-22: 1,377 outbreaks; 2022-23: 402) and 2025-02-04 (2024-25: 3 outbreaks, closed 2025-02-04); Anses opinion SABA2024SA0083 (2023-24: 10 outbreaks, ADIS/EFSA data); 2020-21 report: 488 farms (DGAL 2021-03-18, Entraid). The WAHIS API (wahis.woah.org) rejects automated access: WAHIS remains the upstream source, fed here through official publications and the CSV import of the free-series analyzer." },
@@ -661,7 +714,7 @@ const L = {
   anSeuil: { fr: "Seuil moyen", en: "Mean threshold" },
   anHor: { fr: "Horizon de projection", en: "Projection horizon" },
   anDisp: { fr: "Dispersion", en: "Dispersion" },
-  anNote: { fr: "Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici ou importe le CSV directement (l'accès API automatique est bloqué, voir la note IAHP ci-dessus).", en: "The same estimators as for the human series: Cori Rt then stochastic projection. For WOAH/WAHIS data: export new outbreaks per period and paste them here or import the CSV directly (automated API access is blocked, see the HPAI note above)." },
+  anNote: { fr: "Les mêmes estimateurs que pour les séries humaines : Rt de Cori puis projection stochastique. Pour les données OMSA/WAHIS : exporte les nouveaux foyers par période et colle-les ici ou importe le CSV directement (l'accès API automatique est bloqué, voir la note ci-dessus).", en: "The same estimators as for the human series: Cori Rt then stochastic projection. For WOAH/WAHIS data: export new outbreaks per period and paste them here or import the CSV directly (automated API access is blocked, see the note above)." },
   anShort: { fr: "Série trop courte : au moins 14 points sont nécessaires.", en: "Series too short: at least 14 points are required." },
   anLastRt: { fr: "Dernier Rt (médiane)", en: "Latest Rt (median)" },
   anPoints: { fr: "Points analysés", en: "Points analyzed" },
@@ -678,7 +731,7 @@ const L = {
   methFor: { fr: "Maladie sélectionnée : ", en: "Selected disease: " },
   methShared: { fr: "Méthodes partagées (toutes maladies)", en: "Shared methods (all diseases)" },
   methB2: { fr: "Règle B2 commune : SI et R0 par maladie gelés dans l'app (non modifiables), convention documentée sd = 45 % de la moyenne quand l'écart-type n'est pas publié ; jamais d'attribution causale sur la base d'une corrélation ; données de déclaration provisoires révisables.", en: "Common B2 rule: per-disease SI and R0 frozen in the app (not adjustable), documented convention sd = 45% of the mean when the standard deviation is unpublished; never a causal attribution from a correlation; provisional notifiable data subject to revision." },
-  footer: { fr: "EpiPredicc v0.3 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display & analysis » (T. Suchan & M. Mace, 2020-2021). v0.3 : navigation à plat + Méthodes contextuelles, zoom logarithmique, interface bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses).", en: "EpiPredicc v0.3 (2026-12-17) - prototype within the RiscPredicc project. Heritage: \"SARS-CoV-2 pandemics data display & analysis\" (T. Suchan & M. Mace, 2020-2021). v0.3: flat navigation + contextual Methods, logarithmic zoom, bilingual FR/EN interface, French HPAI data (DGAL/WOAH/Anses)." }
+  footer: { fr: "EpiPredicc v0.4 (17/12/2026) - prototype dans le cadre du projet RiscPredicc. Héritage : « SARS-CoV-2 pandemics data display & analysis » (T. Suchan & M. Mace, 2020-2021). v0.4 : parité de rang pour les maladies animales (IAHP, fièvre aphteuse, PPA, PPR, rage), analyseur libre pré-paramétré par maladie animale. v0.3 : navigation à plat + Méthodes contextuelles, zoom logarithmique, interface bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses).", en: "EpiPredicc v0.4 (2026-12-17) - prototype within the RiscPredicc project. Heritage: \"SARS-CoV-2 pandemics data display & analysis\" (T. Suchan & M. Mace, 2020-2021). v0.4: rank parity for animal diseases (HPAI, foot-and-mouth, ASF, PPR, rabies), free-series analyzer pre-parameterized per animal disease. v0.3: flat navigation + contextual Methods, logarithmic zoom, bilingual FR/EN interface, French HPAI data (DGAL/WOAH/Anses)." }
 };
 const METH_SHARED = [
   { title: { fr: "Rt (méthode de Cori et al. 2013, celle du package EpiEstim)", en: "Rt (Cori et al. 2013, the EpiEstim package method)" },
@@ -688,11 +741,11 @@ const METH_SHARED = [
   { title: { fr: "Modèle SEIR", en: "SEIR model" },
     body: { fr: "Déterministe, RK4 avec 4 sous-pas par jour : S' = -βSI/N, E' = βSI/N - σE, I' = σE - γI, R' = γI, avec β = R0/durée infectieuse, σ = 1/latence, γ = 1/durée infectieuse. Latence nulle = SIR. Population fermée, mélange homogène.", en: "Deterministic, RK4 with 4 sub-steps per day: S' = -βSI/N, E' = βSI/N - σE, I' = σE - γI, R' = γI, with β = R0/infectious period, σ = 1/latent period, γ = 1/infectious period. Zero latency = SIR. Closed population, homogeneous mixing." } },
   { title: { fr: "Validation (esprit M0 du dossier RiscPredicc)", en: "Validation (RiscPredicc M0 spirit)" },
-    body: { fr: "Batterie v0.3 : 21/21 PASS (longueurs des séries et totaux grippe 715 semaines / rougeole 812 = 693 + 119, reset annuel géré / mpox 4 975 ; Rt grippe pic hivernal 2024-25 > 1,2 et creux d'août < 1,05 ; Rt rougeole et mpox > 1 en phase de croissance ; projection R=1 stable ; gels B2 exacts ; SEIR rougeole R0 12 : pic > 5 M et immunité de troupeau ; IAHP 2 445 foyers sur 7 campagnes ; fiches bilingues ; R récupéré 1,62 vs vrai ~1,77 sur croissance exponentielle) + 33/33 rendus (4 maladies × 4 onglets, vues épizooties/historique/méthodes, répliques anglaises et crans de zoom). Self-test moteur v0.1 conservé : SI discret exact à 0,005 ; conservation stricte du SEIR.", en: "v0.3 battery: 21/21 PASS (series lengths and totals: flu 715 weeks / measles 812 = 693 + 119 with yearly reset handled / mpox 4,975; flu Rt winter 2024-25 peak > 1.2 and August trough < 1.05; measles and mpox Rt > 1 in growth phases; R=1 projection stable; exact B2 freezes; measles SEIR R0 12: peak > 5M and herd immunity; HPAI 2,445 outbreaks over 7 seasons; bilingual cards; R recovered 1.62 vs true ~1.77 on exponential growth) + 33/33 renders (4 diseases × 4 tabs, epizootics/historical/methods views, English replicas and zoom steps). v0.1 engine self-test kept: discrete SI mean exact to 0.005; strict SEIR conservation." } },
+    body: { fr: "Batterie v0.4 : 25/25 PASS (longueurs et totaux : grippe 715 semaines / rougeole 812 = 693 + 119, reset annuel géré / mpox 4 975 ; Rt grippe pic hivernal > 1,2 et creux estival < 1,05 ; Rt rougeole et mpox > 1 en phase de croissance ; projection R=1 stable ; gels B2 exacts ; SEIR rougeole R0 12 : pic > 5 M, immunité finale > 90 %, conservation stricte S+E+I+R ; IAHP 2 445 foyers sur 7 campagnes ; historique 4 fiches dont 3 presets ; ANIMALS : ordre des 5 maladies, SI numériques, convention sd ≈ 45 %, fiches et blocs méthodes bilingues ; R récupéré sur croissance exponentielle, vrai 1,77) + 30/30 rendus (4 maladies humaines × 4 onglets, 5 vues animales, méthodes en contexte animal, historique, répliques anglaises et crans de zoom). Self-test moteur v0.1 conservé : SI discret exact à 0,005 ; conservation stricte du SEIR.", en: "v0.4 battery: 25/25 PASS (lengths and totals: flu 715 weeks / measles 812 = 693 + 119 with yearly reset handled / mpox 4,975; flu Rt winter peak > 1.2 and summer trough < 1.05; measles and mpox Rt > 1 in growth phases; R=1 projection stable; exact B2 freezes; measles SEIR R0 12: peak > 5M, final immunity > 90%, strict S+E+I+R conservation; HPAI 2,445 outbreaks over 7 seasons; historical 4 cards incl. 3 presets; ANIMALS: 5-disease order, numeric SIs, sd ≈ 45% convention, bilingual cards and methods blocks; R recovered on exponential growth, true 1.77) + 30/30 renders (4 human diseases × 4 tabs, 5 animal views, Methods in animal context, historical, English replicas and zoom steps). v0.1 engine self-test kept: discrete SI mean exact to 0.005; strict SEIR conservation." } },
   { title: { fr: "Limites et discipline", en: "Limitations and discipline" },
     body: { fr: "Délais et corrections de notification, sous-déclaration, agrégats hebdomadaires, Rt sur décès décalé de ~2-3 semaines sans correction. Règle B2 : un chiffre = un mode de calcul ; jamais d'attribution causale sur la base d'une corrélation ; les valeurs de R0 des fiches (épizooties, historique) sont indicatives et issues de la littérature : à figer avant toute analyse. Le zoom d'affichage ne modifie jamais l'estimation : Rt, projections et seuils sont calculés sur la série complète.", en: "Notification delays and corrections, under-reporting, weekly aggregates, deaths-based Rt shifted ~2-3 weeks without correction. B2 rule: one figure = one calculation method; never a causal attribution from a correlation; the R0 values of the cards (epizootics, historical) are indicative and from the literature: to be frozen before any analysis. The display zoom never changes the estimation: Rt, projections and thresholds are computed on the full series." } },
   { title: { fr: "Généalogie", en: "Genealogy" },
-    body: { fr: "App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan & M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : méthode de Cori réimplémentée en JavaScript, projections + SEIR + épizooties + historique ; v0.2 : grippe, rougeole, mpox sourcés, SI/R0 gelés B2, import CSV, correction du SI des séries hebdo ; v0.3 : navigation à plat, Méthodes contextuelles, zoom logarithmique, bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses), corrections de débordement.", en: "2020 Shiny app (EG R0, R0 package, rolling window, ribbon) by T. Suchan & M. Mace; app_complete.R 2021 (migration to EpiEstim \"uncertain_si\", adjustable SI min/max, inverted time, R0=1 line); EpiPredicc v0.1 (December 2026): Cori method reimplemented in JavaScript, projections + SEIR + epizootics + historical; v0.2: sourced influenza, measles, mpox, frozen B2 SI/R0, CSV import, weekly-SI fix; v0.3: flat navigation, contextual Methods, logarithmic zoom, bilingual FR/EN, French HPAI data (DGAL/WOAH/Anses), overflow fixes." } }
+    body: { fr: "App Shiny 2020 (R0 EG, package R0, fenêtre glissante, ribbon) par T. Suchan & M. Mace ; app_complete.R 2021 (migration vers EpiEstim « uncertain_si », SI min/max paramétrables, temps inversé, ligne R0=1) ; EpiPredicc v0.1 (décembre 2026) : méthode de Cori réimplémentée en JavaScript, projections + SEIR + épizooties + historique ; v0.2 : grippe, rougeole, mpox sourcés, SI/R0 gelés B2, import CSV, correction du SI des séries hebdo ; v0.3 : navigation à plat, Méthodes contextuelles, zoom logarithmique, bilingue FR/EN, données IAHP France (DGAL/OMSA/Anses), corrections de débordement ; v0.4 : parité de rang pour les maladies animales (IAHP, fièvre aphteuse, PPA, PPR, rage), une vue et un bloc Méthodes par maladie animale, analyseur libre pré-paramétré avec le SI gelé de chaque fiche.", en: "2020 Shiny app (EG R0, R0 package, rolling window, ribbon) by T. Suchan & M. Mace; app_complete.R 2021 (migration to EpiEstim \"uncertain_si\", adjustable SI min/max, inverted time, R0=1 line); EpiPredicc v0.1 (December 2026): Cori method reimplemented in JavaScript, projections + SEIR + epizootics + historical; v0.2: sourced influenza, measles, mpox, frozen B2 SI/R0, CSV import, weekly-SI fix; v0.3: flat navigation, contextual Methods, logarithmic zoom, bilingual FR/EN, French HPAI data (DGAL/WOAH/Anses), overflow fixes; v0.4: rank parity for animal diseases (HPAI, foot-and-mouth, ASF, PPR, rabies), one view and one Methods block per animal disease, free-series analyzer pre-parameterized with each card's frozen SI." } }
 ];
 
 const tabBtn = "data-[state=active]:bg-slate-700 data-[state=active]:text-white text-slate-300 px-3 py-1.5 rounded-md text-sm";
@@ -725,6 +778,7 @@ export default function App() {
   const [customText, setCustomText] = useState("");
   const [customReq, setCustomReq] = useState(null);
   const [customParams, setCustomParams] = useState({ siMean: 4, siSd: 1.5, win: 7, seuil: 5, horizon: 21, disp: 20 });
+  const [anim, setAnim] = useState(null);
 
   const series = useMemo(() => (disease === "covid" ? getSeries(rtCountry, rtMetric) : disSeries(disease)), [disease, rtCountry, rtMetric]);
   const isDaily = series.step === 1;
@@ -738,8 +792,14 @@ export default function App() {
     setDisease(d);
     setView(d);
     setTab("surveillance");
+    setAnim(null);
     if (d === "covid") { setSiMin(4); setSiMax(8); setRtWindow(7); setRtSeuil(10); setHorizon(28); }
     else { const c = DIS[d]; setSiMin(c.siMinD); setSiMax(c.siMaxD); setRtWindow(c.winDef); setRtSeuil(c.seuilDef); setHorizon(c.horizonDef); }
+  };
+  const setAnimal = (d) => {
+    setAnim(d);
+    setView(d);
+    setCustomParams((p) => ({ ...p, siMean: ANIMALS[d].siMeanD, siSd: ANIMALS[d].siSdD }));
   };
   const zoomD = ZOOMS[zoom].d;
   const zoomN = (stepD) => (zoomD === Infinity ? Infinity : Math.max(8, Math.ceil(zoomD / stepD)));
@@ -860,17 +920,19 @@ export default function App() {
 
   const loadSeir = (preset) => {
     setSeir({ R0: preset.R0, pop: preset.pop || 67500000, latent: preset.latent, infectious: preset.infectious, immune0: preset.immune0 || 0, cases0: preset.cases0 || 100, horizon: 180 });
+    setAnim(null);
     setView(disease);
     setTab("seir");
   };
   const sendRtToSeir = () => {
     if (lastIdx === null) return;
     setSeir((s) => ({ ...s, R0: Math.round(rt.med[lastIdx] * 100) / 100 }));
+    setAnim(null);
     setView(disease);
     setTab("seir");
   };
 
-  const EPIZO = EPIZO_DATA.map((d) => ({ name: d.name[lang], species: d.species[lang], r0: d.r0[lang], si: d.si[lang], note: d.note[lang] }));
+  const A = ANIMAL_KEYS.includes(view) ? ANIMALS[view] : null;
   const HISTO = HISTO_DATA.map((h) => ({ name: h.name[lang], info: h.info[lang], preset: h.preset }));
   const gRows = disease === "grippe" && survDis ? zoomSlice(survDis.rows, zoomN(7)) : [];
   const survCovid = disease === "covid" ? (sync ? survData : zoomSlice(survData, zoomN(7))) : [];
@@ -881,7 +943,7 @@ export default function App() {
       <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.3</span></h1>
+            <h1 className="text-2xl font-bold tracking-tight">EpiPredicc <span className="text-slate-400 font-normal text-lg">v0.4</span></h1>
             <p className="text-sm text-slate-400 max-w-3xl">{t("sub")}</p>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -899,7 +961,13 @@ export default function App() {
             </button>
           ))}
           <span className="w-px h-4 bg-slate-700 mx-1"></span>
-          {[["epizo", t("navEpizo")], ["histo", t("navHisto")], ["meth", t("navMeth")]].map((p) => (
+          {ANIMAL_KEYS.map((a) => (
+            <button key={a} onClick={() => setAnimal(a)} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (view === a ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
+              {ANIMALS[a].nav[lang]}
+            </button>
+          ))}
+          <span className="w-px h-4 bg-slate-700 mx-1"></span>
+          {[["histo", t("navHisto")], ["meth", t("navMeth")]].map((p) => (
             <button key={p[0]} onClick={() => setView(p[0])} className={"px-3 py-1 rounded-md text-xs border transition-colors " + (view === p[0] ? "border-slate-300 bg-slate-700 text-white font-medium" : "border-slate-700 text-slate-400 hover:border-slate-500")}>
               {p[1]}
             </button>
@@ -910,7 +978,7 @@ export default function App() {
               {p[1]}
             </button>
           ))}
-          {disease !== "covid" ? <span className="text-[11px] text-amber-300/90">{t("frozenNote")}</span> : null}
+          {disease !== "covid" && !anim ? <span className="text-[11px] text-amber-300/90">{t("frozenNote")}</span> : null}
         </div>
         <div className="text-[12px] text-amber-300/90 bg-amber-950/30 border border-amber-800/50 rounded-md px-3 py-2">{t("disclaimer")}</div>
 
@@ -1297,8 +1365,19 @@ export default function App() {
         </Tabs>
         ) : null}
 
-        {view === "epizo" ? (
+        {ANIMAL_KEYS.includes(view) && A ? (
         <div className="space-y-4">
+          <Card className="bg-slate-900/80 border-slate-700">
+            <CardContent className="pt-4 px-4 pb-3 space-y-2">
+              <div className="font-semibold text-sm text-slate-100">{A.name[lang]}</div>
+              <Row label={t("species")} value={A.species[lang]} />
+              <Row label={t("r0Lit")} value={A.r0[lang]} />
+              <Row label={t("siL2")} value={A.si[lang]} />
+              <div className="text-[11px] text-slate-400 pt-1">{A.note[lang]}</div>
+              <div><Button size="sm" variant="outline" onClick={() => setView("meth")}>{t("navMeth") + " →"}</Button></div>
+            </CardContent>
+          </Card>
+          {view === "iahp" ? (
           <ParamCard title={t("iahpTitle")}>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <StatBox label={t("iahpCur")} value="9" sub={t("iahpCurSub")} />
@@ -1319,20 +1398,9 @@ export default function App() {
             <div className="text-xs text-slate-300 leading-relaxed">{t("iahpStatus")}</div>
             <div className="text-[11px] text-slate-500 leading-relaxed">{t("iahpSrc")}</div>
           </ParamCard>
-          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {EPIZO.map((d) => (
-              <Card key={d.name} className="bg-slate-900/80 border-slate-700">
-                <CardContent className="pt-4 px-4 pb-3 space-y-1">
-                  <div className="font-semibold text-sm text-slate-100">{d.name}</div>
-                  <Row label={t("species")} value={d.species} />
-                  <Row label={t("r0Lit")} value={d.r0} />
-                  <Row label={t("siL2")} value={d.si} />
-                  <div className="text-[11px] text-slate-400 pt-1">{d.note}</div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          ) : null}
           <ParamCard title={t("anTitle")}>
+            <div className="text-[11px] text-amber-200/80 leading-relaxed mb-2">{t("aNoSeries")}</div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label className="text-xs">{t("anPaste")}</Label>
@@ -1442,8 +1510,20 @@ export default function App() {
         {view === "meth" ? (
         <Card className="bg-slate-900/80 border-slate-700">
           <CardContent className="pt-4 px-4 pb-4 space-y-3 text-sm text-slate-300 leading-relaxed">
-            <div className="font-semibold text-slate-100 text-base">{t("methTitle") + " - " + t("methFor") + DIS[disease].label[lang]}</div>
-            <p className="text-xs">{DIS[disease].meth[lang]}</p>
+            <div className="font-semibold text-slate-100 text-base">{t("methTitle") + " - " + t("methFor") + (anim ? ANIMALS[anim].name[lang] : DIS[disease].label[lang])}</div>
+            <p className="text-xs">{anim ? ANIMALS[anim].meth[lang] : DIS[disease].meth[lang]}</p>
+            {anim ? (
+            <div className="grid md:grid-cols-2 gap-2">
+              <div className="rounded-md border border-slate-800 p-2 space-y-1">
+                <Row label={t("siL")} value={ANIMALS[anim].si[lang]} />
+                <div className="text-[11px] text-slate-500">{t("aSiNote")}</div>
+              </div>
+              <div className="rounded-md border border-slate-800 p-2 space-y-1">
+                <Row label={t("r0L")} value={ANIMALS[anim].r0[lang]} />
+                <div className="text-[11px] text-slate-500">{t("aR0Note")}</div>
+              </div>
+            </div>
+            ) : (
             <div className="grid md:grid-cols-2 gap-2">
               <div className="rounded-md border border-slate-800 p-2 space-y-1">
                 <Row label={t("siL")} value={DIS[disease].siTxt[lang]} />
@@ -1454,6 +1534,7 @@ export default function App() {
                 <div className="text-[11px] text-slate-500">{DIS[disease].src[lang]}</div>
               </div>
             </div>
+            )}
             <p className="text-xs text-amber-200/80">{t("methB2")}</p>
             <div className="font-semibold text-slate-100">{t("methShared")}</div>
             {METH_SHARED.map((s, i) => (
