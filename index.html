@@ -5,6 +5,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EpiPredicc — épidémies & épizooties : R0, simulations, projections</title>
     <meta name="description" content="Surveillance, Rt (Cori 2013), projections stochastiques et SEIR pour épidémies humaines et épizooties." />
+    <script>
+      (function () {
+        var msgs = [];
+        function show() {
+          if (!document.body || document.readyState === "loading") return;
+          var d = document.getElementById("__diag");
+          if (!d) {
+            d = document.createElement("div");
+            d.id = "__diag";
+            d.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99999;background:#fff;color:#000;font:13px/1.5 -apple-system,monospace;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:70vh;overflow:auto;border-bottom:3px solid #c00";
+            document.body.appendChild(d);
+          }
+          d.textContent = "DIAG EPIPREDDICC (page blanche)\n\n" + msgs.join("\n\n");
+        }
+        function push(m) { msgs.push(m); show(); }
+        window.__diag = push;
+        window.addEventListener("error", function (e) {
+          var t = e.target;
+          if (t && (t.src || t.href) && t !== window) {
+            push("RESSOURCE INTROUVABLE: " + (t.src || t.href));
+          } else {
+            var ex = e.error;
+            var stack = ex && ex.stack ? "\n" + String(ex.stack).slice(0, 700) : "";
+            push("ERREUR JS: " + e.message + (e.filename ? "\n" + e.filename + ":" + e.lineno + ":" + e.colno : "") + stack);
+          }
+        }, true);
+        window.addEventListener("unhandledrejection", function (e) {
+          var r = e.reason;
+          push("PROMESSE REJETÉE: " + (r && r.message ? r.message + (r.stack ? "\n" + String(r.stack).slice(0, 700) : "") : String(r)));
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+          if (msgs.length) show();
+          setTimeout(function () {
+            var root = document.getElementById("root");
+            if (root && root.children.length === 0) {
+              var scripts = window.performance && performance.getEntriesByType
+                ? performance.getEntriesByType("resource").map(function (r) { return r.name; })
+                : [];
+              push("React n'a PAS monté (le conteneur reste vide).");
+              push("Ressources chargées:\n" + (scripts.length ? scripts.join("\n") : "(aucune)"));
+              show();
+            }
+          }, 2500);
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
